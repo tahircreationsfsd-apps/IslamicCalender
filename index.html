@@ -273,14 +273,14 @@
             <div class="moon-icon">☪</div>
         </div>
 
-        <!-- Local Time (Always shows real current time) -->
+        <!-- Local Time -->
         <div class="local-time-label">YOUR LOCAL TIME</div>
         <div class="local-time" id="local-time">00:00:00 AM</div>
         <div class="local-date" id="local-date">Loading...</div>
 
         <div class="divider"></div>
 
-        <!-- Hijri Date (Updates based on selected date) -->
+        <!-- Hijri Date -->
         <div class="hijri-section">
             <div class="moon-icon">☪</div>
             <div class="hijri-date" id="hijri-date">-- Month</div>
@@ -354,6 +354,9 @@
         let lat = null;
         let lon = null;
         let clockInterval = null;
+        let sunsetCheckInterval = null;
+        let currentSunsetTime = null; // Store today's sunset time
+        let hasAdvancedToday = false; // Prevent multiple advances in one day
 
         // DOM Elements
         const localTimeEl = document.getElementById('local-time');
@@ -378,19 +381,28 @@
             return `${strHours}:${minutes} <span>${ampm}</span>`;
         }
 
-        // Update Live Clock (Always shows the real current time)
-        function updateClock() {
+        // Helper to get local date string YYYY-MM-DD
+        function getLocalDateString(dateObj) {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Update Live Clock and Check for Sunset Advancement
+        function updateClockAndCheckSunset() {
             const now = new Date();
             
+            // 1. Update Clock UI
             let hours = now.getHours();
             let minutes = now.getMinutes();
             let seconds = now.getSeconds();
             const ampm = hours >= 12 ? 'PM' : 'AM';
             
-            hours = hours % 12;
-            hours = hours ? hours : 12; 
+            let displayHours = hours % 12;
+            displayHours = displayHours ? displayHours : 12; 
             
-            const strHours = hours < 10 ? '0' + hours : hours;
+            const strHours = displayHours < 10 ? '0' + displayHours : displayHours;
             const strMinutes = minutes < 10 ? '0' + minutes : minutes;
             const strSeconds = seconds < 10 ? '0' + seconds : seconds;
             
@@ -398,15 +410,29 @@
 
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
             localDateEl.textContent = now.toLocaleDateString('en-GB', options);
-        }
 
-        // Set default date input to today
-        function setDefaultDate() {
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-            dateSelector.value = `${yyyy}-${mm}-${dd}`;
+            // 2. Check for Sunset Logic
+            // Only check if we have fetched data, the date picker is set to today, and we haven't already advanced
+            if (currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
+                const currentTotalMinutes = (now.getHours() * 60) + now.getMinutes();
+                
+                // Sunset is usually like "17:02". Convert to minutes.
+                const [sunsetH, sunsetM] = currentSunsetTime.split(':');
+                const sunsetTotalMinutes = (parseInt(sunsetH) * 60) + parseInt(sunsetM);
+
+                if (currentTotalMinutes >= sunsetTotalMinutes) {
+                    console.log("Sunset passed. Advancing to next Islamic day.");
+                    hasAdvancedToday = true; // Prevent loop
+                    
+                    // Advance the date picker by 1 day
+                    const tomorrow = new Date(now);
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    dateSelector.value = getLocalDateString(tomorrow);
+                    
+                    // Fetch new data for tomorrow
+                    fetchIslamicData();
+                }
+            }
         }
 
         // Fetch Data from Aladhan API based on selected date
@@ -415,14 +441,12 @@
 
             appEl.classList.add('loading');
 
-            // Get date from the input field (format: YYYY-MM-DD)
             const selectedDate = dateSelector.value;
             if (!selectedDate) {
                 appEl.classList.remove('loading');
                 return;
             }
 
-            // API expects DD-MM-YYYY
             const [year, month, day] = selectedDate.split('-');
             const dateString = `${day}-${month}-${year}`;
 
@@ -442,7 +466,9 @@
                     hijriDateEl.textContent = `${hijri.day} ${hijri.month.en}`;
                     hijriYearEl.textContent = `${hijri.year} AH`;
 
-                    // Show brief "Updated" badge
+                    // Store raw sunset time for the live check
+                    currentSunsetTime = timings.Sunset;
+
                     statusBadge.style.opacity = '1';
                     setTimeout(() => {
                         statusBadge.style.opacity = '0';
@@ -471,38 +497,46 @@
                     (error) => {
                         console.error("Error getting location: ", error);
                         document.getElementById('location-text').textContent = "Location Access Denied (Using Default)";
-                        // Fallback coordinates (e.g., Mecca)
-                        lat = 21.4225;
+                        lat = 21.4225; // Mecca fallback
                         lon = 39.8262;
                         fetchIslamicData();
                     }
                 );
             } else {
                 alert("Geolocation is not supported by this browser.");
-                // Fallback
                 lat = 21.4225;
                 lon = 39.8262;
                 fetchIslamicData();
             }
         }
 
-        // Refresh Button Logic
+        // Manual Refresh Button Logic
         function refreshData() {
-            // If they click refresh, we get the latest location and fetch data for the selected date
+            // Reset the sunset advanced flag if they manually refresh
+            hasAdvancedToday = false; 
             getLocation();
         }
 
         // Initialize App
         function initApp() {
-            setDefaultDate();
+            // Set Date to Today on Load
+            const today = new Date();
+            dateSelector.value = getLocalDateString(today);
+            
             getLocation();
             
+            // Live Clock and Sunset checker (runs every second)
             if (clockInterval) clearInterval(clockInterval);
-            updateClock();
-            clockInterval = setInterval(updateClock, 1000);
+            updateClockAndCheckSunset();
+            clockInterval = setInterval(updateClockAndCheckSunset, 1000);
 
-            // Add event listener to the date input
-            dateSelector.addEventListener('change', fetchIslamicData);
+            // Listen for manual date changes
+            dateSelector.addEventListener('change', () => {
+                // If user manually changes date, reset the sunset check flag 
+                // to avoid abrupt auto-changes if they picked today
+                hasAdvancedToday = false; 
+                fetchIslamicData();
+            });
         }
 
         // Run on load

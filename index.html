@@ -43,7 +43,6 @@
             align-items: center;
             height: 100vh;
             height: 100dvh; 
-            /* Removed overflow: hidden to allow inner scrolling */
             margin: 0;
         }
 
@@ -148,10 +147,9 @@
             background-color: var(--card-bg);
             color: var(--text-main);
             
-            /* Essential for scrolling */
             overflow-y: auto; 
             overflow-x: hidden;
-            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS/WebView */
+            -webkit-overflow-scrolling: touch; 
             
             display: flex;
             flex-direction: column;
@@ -214,7 +212,6 @@
             flex-direction: column;
             padding: 20px;
             gap: 20px;
-            /* Ensure it grows to fit all content */
             flex: 1 0 auto; 
         }
 
@@ -529,7 +526,7 @@
         #manual-location-panel {
             display: none; 
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
             background-color: var(--card-inner-bg);
             padding: 15px;
             border-radius: 12px;
@@ -543,22 +540,23 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* FIX: Changed from row to column so inputs stack vertically and don't overflow */
         .input-group {
             display: flex;
-            flex-direction:column;
+            flex-direction: column;
             gap: 10px;
-            width:100%;
+            width: 100%;
         }
 
         .input-group .input-wrapper {
-            flex: 1;
+            width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 5px;
         }
 
         .input-group label {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
         }
 
@@ -566,13 +564,14 @@
             background-color: var(--card-bg);
             border: 1px solid #405b77;
             color: white;
-            padding: 10px;
+            padding: 12px 10px;
             border-radius: 8px;
-            font-size: 0.9rem;
+            font-size: 1rem;
             outline: none;
             font-family: inherit;
             direction: ltr;
             text-align: left;
+            width: 100%;
         }
 
         .input-group input:focus {
@@ -583,13 +582,14 @@
             background-color: var(--accent-gold);
             color: var(--bg-color);
             border: none;
-            padding: 10px;
+            padding: 12px;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 1rem;
             margin-top: 5px;
             transition: opacity 0.2s;
+            width: 100%;
         }
 
         .btn-apply-location:hover {
@@ -605,7 +605,7 @@
         }
 
         .map-hint {
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             color: var(--text-muted);
             text-align: center;
         }
@@ -1283,6 +1283,7 @@
 
                     <!-- Manual Location Panel -->
                     <div id="manual-location-panel">
+                        <!-- FIX: .input-group is now flex-direction: column -->
                         <div class="input-group">
                             <div class="input-wrapper">
                                 <label>عرض بلد (Latitude)</label>

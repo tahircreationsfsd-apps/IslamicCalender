@@ -39,16 +39,116 @@
             align-items: center;
             min-height: 100vh;
             padding: 20px;
+            overflow: hidden; /* Hide scrollbars on body to prevent jumping */
         }
 
-        .app-container {
+        /* --- Splash Screen --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .splash-icon {
+            font-size: 5rem;
+            color: var(--accent-gold);
+            animation: pulse 2s infinite;
+            margin-bottom: 20px;
+        }
+
+        .splash-title {
+            font-size: 2rem;
+            color: var(--text-main);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .splash-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        /* --- View Containers --- */
+        .view-container {
+            display: none;
             width: 100%;
             max-width: 420px;
+            height: 100%;
+            max-height: 850px;
+            flex-direction: column;
+        }
+
+        .view-container.active {
+            display: flex;
+        }
+
+        /* --- Menu View --- */
+        .menu-view {
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-card {
+            width: 100%;
+            background-color: var(--card-bg);
+            border-radius: 25px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid rgba(232, 200, 138, 0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .menu-card:active {
+            transform: scale(0.98);
+        }
+
+        .menu-card:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .menu-card h2 {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+        }
+
+        .menu-card p {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Main App Container (Used in both Date views) --- */
+        .app-container {
+            width: 100%;
+            height: 100%;
             background-color: var(--card-bg);
             border-radius: 25px;
             padding: 25px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
             color: var(--text-main);
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
         }
 
         .header {
@@ -59,13 +159,33 @@
         }
 
         .header h1 {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .header .moon-icon {
             color: var(--accent-gold);
             font-size: 1.8rem;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 10px 0 0;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--accent-gold);
         }
 
         .local-time-label {
@@ -94,10 +214,10 @@
             margin: 20px 0;
         }
 
-        /* Hijri Date Section (Logo Removed) */
+        /* Hijri Date Section */
         .hijri-section {
             text-align: center;
-            margin-bottom: 15px; /* Reduced margin to fit buttons */
+            margin-bottom: 15px;
         }
 
         .hijri-day-large {
@@ -130,7 +250,7 @@
             margin-top: 5px;
         }
 
-        /* Manual Date Adjuster Buttons */
+        /* Manual Date Adjuster Buttons (Only visible on Today view) */
         .manual-date-controls {
             display: flex;
             justify-content: center;
@@ -198,7 +318,7 @@
             font-weight: 400;
         }
 
-        /* Moon Cards (Manzil & Zodiac) */
+        /* Moon Cards */
         .moon-cards-container {
             display: flex;
             gap: 15px;
@@ -566,7 +686,6 @@
             line-height: 1.5;
         }
 
-        /* Highlight Current Row */
         .current-row {
             background-color: rgba(232, 200, 138, 0.15);
             border-right: 3px solid var(--accent-gold);
@@ -589,11 +708,22 @@
                 display: block !important;
                 padding: 0 !important;
                 min-height: auto !important;
+                overflow: visible !important;
             }
 
             * {
                 -webkit-print-color-adjust: exact !important;
                 color-adjust: exact !important;
+            }
+
+            .view-container {
+                display: none !important;
+            }
+
+            body.print-main .view-container.active {
+                display: block !important;
+                max-width: 100% !important;
+                height: auto !important;
             }
 
             body.print-main .app-container {
@@ -608,9 +738,11 @@
                 color: white !important;
                 margin: 0 auto !important;
                 page-break-inside: avoid;
+                height: auto !important;
             }
 
-            body.print-main .modal-overlay {
+            body.print-main .modal-overlay, 
+            body.print-main #splash-screen {
                 display: none !important;
             }
 
@@ -618,11 +750,13 @@
             body.print-main .btn-print,
             body.print-main .manual-date-controls,
             body.print-main .moon-card::after,
-            body.print-main .status-badge {
+            body.print-main .status-badge,
+            body.print-main .back-btn {
                 display: none !important;
             }
 
-            body.print-table .app-container {
+            body.print-table .app-container,
+            body.print-table .view-container {
                 display: none !important;
             }
 
@@ -714,151 +848,176 @@
 </head>
 <body>
 
-    <div class="app-container" id="app">
-        <!-- Header -->
-        <div class="header">
-            <h1>اسلامی روزانہ گھڑی</h1>
-            <div class="moon-icon">☪</div>
-        </div>
-
-        <!-- Local Time -->
-        <div class="local-time-label">آپ کا مقامی وقت</div>
-        <div class="local-time" id="local-time">00:00:00 AM</div>
-        <div class="local-date" id="local-date">لوڈ ہو رہا ہے...</div>
-
-        <div class="divider"></div>
-
-        <!-- Hijri Date (Logo Removed, Buttons Added) -->
-        <div class="hijri-section">
-            <div class="hijri-day-large" id="hijri-day">--</div>
-            <div class="hijri-month-arabic" id="hijri-month">--</div>
-            <div class="hijri-year" id="hijri-year">---- ھ</div>
-            <div class="hijri-label">ہجری کیلنڈر</div>
-            
-            <!-- Manual Adjusters -->
-            <div class="manual-date-controls">
-                <button class="btn-adjust" id="btn-m1" onclick="changeDayOffset(-1)">-1 دن</button>
-                <button class="btn-adjust active" id="btn-0" onclick="changeDayOffset(0)">0 (آج)</button>
-                <button class="btn-adjust" id="btn-p1" onclick="changeDayOffset(1)">+1 دن</button>
-            </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <!-- Sun Times -->
-        <div class="sun-grid">
-            <div class="sun-card">
-                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 18a5 5 0 0 0-10 0"></path>
-                    <line x1="12" y1="2" x2="12" y2="9"></line>
-                    <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
-                    <line x1="1" y1="18" x2="3" y2="18"></line>
-                    <line x1="21" y1="18" x2="23" y2="18"></line>
-                    <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
-                    <line x1="23" y1="22" x2="1" y2="22"></line>
-                    <polyline points="8 6 12 2 16 6"></polyline>
-                </svg>
-                <div class="sun-label">طلوعِ آفتاب</div>
-                <div class="sun-time" id="sunrise-time">--:--<span>AM</span></div>
-            </div>
-
-            <div class="sun-card">
-                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 18a5 5 0 0 0-10 0"></path>
-                    <line x1="12" y1="9" x2="12" y2="2"></line>
-                    <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
-                    <line x1="1" y1="18" x2="3" y2="18"></line>
-                    <line x1="21" y1="18" x2="23" y2="18"></line>
-                    <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
-                    <line x1="23" y1="22" x2="1" y2="22"></line>
-                    <polyline points="16 6 12 10 8 6"></polyline>
-                </svg>
-                <div class="sun-label">غروبِ آفتاب</div>
-                <div class="sun-time" id="sunset-time">--:--<span>PM</span></div>
-            </div>
-        </div>
-
-        <!-- Moon Cards Container -->
-        <div class="moon-cards-container">
-            <!-- Manzil Card -->
-            <div class="moon-card" id="manzil-card">
-                <div class="card-header">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                    <span class="card-title">منزلِ قمر</span>
-                </div>
-                <div class="card-value-large" id="manzil-name">--</div>
-                <div class="card-sub-date" id="manzil-solar-date">-- تاریخ</div>
-                <div class="card-timing">
-                    <div>
-                        <span>شروع</span>
-                        <span id="manzil-start">--:--</span>
-                    </div>
-                    <div>
-                        <span>اختتام</span>
-                        <span id="manzil-end">--:--</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Zodiac Card -->
-            <div class="moon-card" id="zodiac-card">
-                <div class="card-header">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
-                    <span class="card-title">برجِ قمر</span>
-                </div>
-                <div class="card-value-large" id="zodiac-name">--</div>
-                <div class="card-sub-date" id="zodiac-solar-date">-- تاریخ</div>
-                <div class="card-timing">
-                    <div>
-                        <span>شروع</span>
-                        <span id="zodiac-start">--:--</span>
-                    </div>
-                    <div>
-                        <span>اختتام</span>
-                        <span id="zodiac-end">--:--</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Location -->
-        <div class="location-section">
-            <div class="location-text">
-                <span class="location-icon">📍</span>
-                <span id="location-text">موجودہ جی پی ایس مقام</span>
-            </div>
-            <div class="status-badge" id="status-badge">ڈیٹا اپ ڈیٹ ہو گیا</div>
-        </div>
-
-        <!-- Controls -->
-        <div class="controls">
-            <div class="date-picker-container">
-                <label for="date-selector">تاریخ منتخب کریں:</label>
-                <input type="date" id="date-selector" class="date-input">
-            </div>
-            <button class="btn btn-refresh" onclick="refreshData()">
-                <svg viewBox="0 0 24 24">
-                    <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
-                </svg>
-                ریفریش کریں
-            </button>
-        </div>
-
-        <!-- Main PDF Print Button -->
-        <button class="btn btn-print" onclick="printMainLayout()">
-            <svg viewBox="0 0 24 24">
-                <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-            </svg>
-            پی ڈی ایف محفوظ کریں
-        </button>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-icon">☪</div>
+        <div class="splash-title">اسلامی روزانہ گھڑی</div>
+        <div class="splash-subtitle">لوڈ ہو رہا ہے...</div>
     </div>
 
-    <!-- Modals & Tables (Same as before) -->
+    <!-- Menu View -->
+    <div class="view-container menu-view" id="menu-view">
+        <div class="menu-card" onclick="showAppView('today')">
+            <h2>آج کی تاریخ</h2>
+            <p>موجودہ دن کی مکمل تفصیلات دیکھیں</p>
+        </div>
+        <div class="menu-card" onclick="showAppView('desired')">
+            <h2>مطلوبہ تاریخ</h2>
+            <p>کسی بھی مخصوص تاریخ کی تفصیلات دیکھیں</p>
+        </div>
+    </div>
+
+    <!-- App View (Reused for both Today and Desired Date) -->
+    <div class="view-container" id="app-view">
+        <div class="app-container" id="app">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-right">
+                    <button class="back-btn" onclick="goBackToMenu()">→</button>
+                    <h1>اسلامی روزانہ گھڑی</h1>
+                </div>
+                <div class="moon-icon">☪</div>
+            </div>
+
+            <!-- Local Time -->
+            <div class="local-time-label">آپ کا مقامی وقت</div>
+            <div class="local-time" id="local-time">00:00:00 AM</div>
+            <div class="local-date" id="local-date">لوڈ ہو رہا ہے...</div>
+
+            <div class="divider"></div>
+
+            <!-- Hijri Date -->
+            <div class="hijri-section">
+                <div class="hijri-day-large" id="hijri-day">--</div>
+                <div class="hijri-month-arabic" id="hijri-month">--</div>
+                <div class="hijri-year" id="hijri-year">---- ھ</div>
+                <div class="hijri-label">ہجری کیلنڈر</div>
+                
+                <!-- Manual Adjusters (Only shown on Today view) -->
+                <div class="manual-date-controls" id="manual-controls">
+                    <button class="btn-adjust" id="btn-m1" onclick="changeDayOffset(-1)">-1 دن</button>
+                    <button class="btn-adjust active" id="btn-0" onclick="changeDayOffset(0)">0 (آج)</button>
+                    <button class="btn-adjust" id="btn-p1" onclick="changeDayOffset(1)">+1 دن</button>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Sun Times -->
+            <div class="sun-grid">
+                <div class="sun-card">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 18a5 5 0 0 0-10 0"></path>
+                        <line x1="12" y1="2" x2="12" y2="9"></line>
+                        <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                        <line x1="1" y1="18" x2="3" y2="18"></line>
+                        <line x1="21" y1="18" x2="23" y2="18"></line>
+                        <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                        <line x1="23" y1="22" x2="1" y2="22"></line>
+                        <polyline points="8 6 12 2 16 6"></polyline>
+                    </svg>
+                    <div class="sun-label">طلوعِ آفتاب</div>
+                    <div class="sun-time" id="sunrise-time">--:--<span>AM</span></div>
+                </div>
+
+                <div class="sun-card">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 18a5 5 0 0 0-10 0"></path>
+                        <line x1="12" y1="9" x2="12" y2="2"></line>
+                        <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                        <line x1="1" y1="18" x2="3" y2="18"></line>
+                        <line x1="21" y1="18" x2="23" y2="18"></line>
+                        <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                        <line x1="23" y1="22" x2="1" y2="22"></line>
+                        <polyline points="16 6 12 10 8 6"></polyline>
+                    </svg>
+                    <div class="sun-label">غروبِ آفتاب</div>
+                    <div class="sun-time" id="sunset-time">--:--<span>PM</span></div>
+                </div>
+            </div>
+
+            <!-- Moon Cards Container -->
+            <div class="moon-cards-container">
+                <!-- Manzil Card -->
+                <div class="moon-card" id="manzil-card">
+                    <div class="card-header">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <span class="card-title">منزلِ قمر</span>
+                    </div>
+                    <div class="card-value-large" id="manzil-name">--</div>
+                    <div class="card-sub-date" id="manzil-solar-date">-- تاریخ</div>
+                    <div class="card-timing">
+                        <div>
+                            <span>شروع</span>
+                            <span id="manzil-start">--:--</span>
+                        </div>
+                        <div>
+                            <span>اختتام</span>
+                            <span id="manzil-end">--:--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zodiac Card -->
+                <div class="moon-card" id="zodiac-card">
+                    <div class="card-header">
+                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <span class="card-title">برجِ قمر</span>
+                    </div>
+                    <div class="card-value-large" id="zodiac-name">--</div>
+                    <div class="card-sub-date" id="zodiac-solar-date">-- تاریخ</div>
+                    <div class="card-timing">
+                        <div>
+                            <span>شروع</span>
+                            <span id="zodiac-start">--:--</span>
+                        </div>
+                        <div>
+                            <span>اختتام</span>
+                            <span id="zodiac-end">--:--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location -->
+            <div class="location-section">
+                <div class="location-text">
+                    <span class="location-icon">📍</span>
+                    <span id="location-text">موجودہ جی پی ایس مقام</span>
+                </div>
+                <div class="status-badge" id="status-badge">ڈیٹا اپ ڈیٹ ہو گیا</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="date-picker-container" id="date-picker-container">
+                    <label for="date-selector">تاریخ منتخب کریں:</label>
+                    <input type="date" id="date-selector" class="date-input">
+                </div>
+                <button class="btn btn-refresh" onclick="refreshData()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                    </svg>
+                    ریفریش کریں
+                </button>
+            </div>
+
+            <!-- Main PDF Print Button -->
+            <button class="btn btn-print" onclick="printMainLayout()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
+                </svg>
+                پی ڈی ایف محفوظ کریں
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals & Tables -->
     <div class="modal-overlay" id="manzil-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -946,7 +1105,10 @@
         let currentManzilIndex = 0;
         let currentZodiacIndex = 0;
         let activeTableType = 'manzil'; 
-        let manualDayOffset = 0; // New: tracks the -1, 0, +1 offset
+        let manualDayOffset = 0;
+        
+        // View Management
+        let currentViewMode = 'today'; // 'today' or 'desired'
 
         // DOM Elements
         const localTimeEl = document.getElementById('local-time');
@@ -973,11 +1135,62 @@
         const statusBadge = document.getElementById('status-badge');
         const appEl = document.getElementById('app');
         const dateSelector = document.getElementById('date-selector');
+        const manualControls = document.getElementById('manual-controls');
         
         const manzilModal = document.getElementById('manzil-modal');
         const zodiacModal = document.getElementById('zodiac-modal');
         const manzilTableBody = document.getElementById('manzil-table-body');
         const zodiacTableBody = document.getElementById('zodiac-table-body');
+
+        // --- Splash Screen Logic ---
+        setTimeout(() => {
+            const splash = document.getElementById('splash-screen');
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                document.getElementById('menu-view').classList.add('active');
+            }, 800);
+        }, 2000);
+
+        // --- View Switching Logic ---
+        function showAppView(mode) {
+            currentViewMode = mode;
+            document.getElementById('menu-view').classList.remove('active');
+            document.getElementById('app-view').classList.add('active');
+
+            if (mode === 'today') {
+                // Show manual controls, hide date picker (or keep it, but auto-advance is active)
+                manualControls.style.display = 'flex';
+                // Always start at today
+                manualDayOffset = 0;
+                updateOffsetButtons();
+                loadTodayDate();
+            } else {
+                // Desired Date: Hide manual controls, allow picking any date
+                manualControls.style.display = 'none';
+                // The date picker is now the main control
+                // Default to today's date if no date selected yet
+                if(!dateSelector.value) {
+                    dateSelector.value = getLocalDateString(new Date());
+                }
+                fetchIslamicData();
+            }
+        }
+
+        function goBackToMenu() {
+            document.getElementById('app-view').classList.remove('active');
+            document.getElementById('menu-view').classList.add('active');
+            // Reset any active states
+            manualDayOffset = 0;
+        }
+
+        function loadTodayDate() {
+            const now = new Date();
+            const targetDate = new Date(now);
+            targetDate.setDate(targetDate.getDate() + manualDayOffset);
+            dateSelector.value = getLocalDateString(targetDate);
+            fetchIslamicData();
+        }
 
         // --- Storage Helper ---
         const storage = {
@@ -1019,7 +1232,19 @@
         }
 
         function calculateMoonPositions() {
-            const now = new Date();
+            // We calculate based on the selected date and time
+            const selectedDateStr = dateSelector.value;
+            let now = new Date();
+            
+            // If user selected a specific date, we calculate for that specific day (e.g., at current time on that day)
+            if (selectedDateStr) {
+                const [y, m, d] = selectedDateStr.split('-');
+                const target = new Date(y, m - 1, d);
+                // Preserve current time
+                target.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+                now = target;
+            }
+
             const currentLon = getMoonEclipticLongitude(now);
             
             // --- Manzil Calculation ---
@@ -1090,19 +1315,30 @@
         // --- Table Generation ---
         function generateManzilTable() {
             manzilTableBody.innerHTML = '';
-            const now = new Date();
+            // Generate table based on current real-time or selected date
+            let baseDate = new Date();
+            if (currentViewMode === 'desired' && dateSelector.value) {
+                const [y, m, d] = dateSelector.value.split('-');
+                baseDate = new Date(y, m - 1, d);
+                baseDate.setHours(12, 0, 0); // Use noon for general calculation
+            }
+            
             const manzilSize = 360 / 28;
-            let currentStart = findLongitudeCrossing(currentManzilIndex * manzilSize, now, -2.5, 0) || now;
+            // Find current index for this base date
+            const lon = getMoonEclipticLongitude(baseDate);
+            const currentIndex = Math.floor(lon / manzilSize) % 28;
+            
+            let currentStart = findLongitudeCrossing(currentIndex * manzilSize, baseDate, -2.5, 0) || baseDate;
 
             for (let i = 0; i < 28; i++) {
-                const mIndex = (currentManzilIndex + i) % 28;
+                const mIndex = (currentIndex + i) % 28;
                 let startTime = (i === 0) ? currentStart : findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, 0, 2.5);
                 if (!startTime && i !== 0) startTime = findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, -1, 2.5);
                 
                 let endTime = startTime ? findLongitudeCrossing(((mIndex + 1) * manzilSize) % 360, startTime, 0, 2.5) : null;
 
                 const tr = document.createElement('tr');
-                if (mIndex === currentManzilIndex && i === 0) tr.classList.add('current-row');
+                if (mIndex === currentIndex && i === 0) tr.classList.add('current-row');
                 
                 tr.innerHTML = `
                     <td class="td-name">${manazilNames[mIndex]}</td>
@@ -1118,19 +1354,28 @@
 
         function generateZodiacTable() {
             zodiacTableBody.innerHTML = '';
-            const now = new Date();
+            let baseDate = new Date();
+            if (currentViewMode === 'desired' && dateSelector.value) {
+                const [y, m, d] = dateSelector.value.split('-');
+                baseDate = new Date(y, m - 1, d);
+                baseDate.setHours(12, 0, 0);
+            }
+
             const zodiacSize = 30; 
-            let currentStart = findLongitudeCrossing(currentZodiacIndex * zodiacSize, now, -3, 0) || now;
+            const lon = getMoonEclipticLongitude(baseDate);
+            const currentIndex = Math.floor(lon / zodiacSize) % 12;
+            
+            let currentStart = findLongitudeCrossing(currentIndex * zodiacSize, baseDate, -3, 0) || baseDate;
 
             for (let i = 0; i < 12; i++) {
-                const zIndex = (currentZodiacIndex + i) % 12;
+                const zIndex = (currentIndex + i) % 12;
                 let startTime = (i === 0) ? currentStart : findLongitudeCrossing((zIndex * zodiacSize) % 360, currentStart, 0, 3);
                 if (!startTime && i !== 0) startTime = findLongitudeCrossing((zIndex * zodiacSize) % 360, currentStart, -1, 3);
                 
                 let endTime = startTime ? findLongitudeCrossing(((zIndex + 1) * zodiacSize) % 360, startTime, 0, 3) : null;
 
                 const tr = document.createElement('tr');
-                if (zIndex === currentZodiacIndex && i === 0) tr.classList.add('current-row');
+                if (zIndex === currentIndex && i === 0) tr.classList.add('current-row');
                 
                 tr.innerHTML = `
                     <td class="td-name">${zodiacNames[zIndex]}</td>
@@ -1183,11 +1428,13 @@
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
             localDateEl.textContent = now.toLocaleDateString('ur-PK', options);
 
-            if (seconds === 0) {
+            // Only update moon positions automatically if we are in 'today' mode
+            if (seconds === 0 && currentViewMode === 'today') {
                 calculateMoonPositions();
             }
 
-            if (currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
+            // Auto-advance only in Today mode
+            if (currentViewMode === 'today' && currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
                 const currentTotalMinutes = (now.getHours() * 60) + now.getMinutes();
                 const [sunsetH, sunsetM] = currentSunsetTime.split(':');
                 const sunsetTotalMinutes = (parseInt(sunsetH) * 60) + parseInt(sunsetM);
@@ -1195,7 +1442,6 @@
                 if (currentTotalMinutes >= sunsetTotalMinutes) {
                     hasAdvancedToday = true; 
                     
-                    // Auto-advance the manual offset
                     manualDayOffset = 1;
                     storage.save('manualDayOffset', manualDayOffset);
                     
@@ -1209,10 +1455,9 @@
             }
         }
 
-        // New function to handle manual offsets
         function changeDayOffset(offset) {
             manualDayOffset = offset;
-            storage.save('manualDayOffset', manualDayOffset); // Save to device
+            storage.save('manualDayOffset', manualDayOffset);
             updateOffsetButtons();
 
             const now = new Date();
@@ -1275,7 +1520,6 @@
         }
 
         function getLocation() {
-            // Check if we have saved coordinates
             const savedLat = storage.get('savedLat');
             const savedLon = storage.get('savedLon');
 
@@ -1290,7 +1534,6 @@
                         lat = position.coords.latitude;
                         lon = position.coords.longitude;
                         
-                        // Save coordinates to device
                         storage.save('savedLat', lat);
                         storage.save('savedLon', lon);
                         
@@ -1311,7 +1554,6 @@
 
         function refreshData() {
             hasAdvancedToday = false; 
-            // Clear saved location to force getting fresh GPS
             storage.save('savedLat', null);
             storage.save('savedLon', null);
             getLocation();
@@ -1387,25 +1629,26 @@
             }
             updateOffsetButtons();
 
+            // Pre-fill date picker with today
             const now = new Date();
-            const targetDate = new Date(now);
-            targetDate.setDate(targetDate.getDate() + manualDayOffset);
-            dateSelector.value = getLocalDateString(targetDate);
+            dateSelector.value = getLocalDateString(now);
             
+            // Pre-fetch location so data is ready when user clicks a menu card
             getLocation();
             
             if (clockInterval) clearInterval(clockInterval);
             updateClockAndCheckSunset();
             clockInterval = setInterval(updateClockAndCheckSunset, 1000);
 
-            calculateMoonPositions();
-
+            // Event listener for the date picker (used mainly in 'Desired' mode, but also works in 'Today')
             dateSelector.addEventListener('change', () => {
                 hasAdvancedToday = false; 
-                // If user manually picks a date, reset the offset buttons
-                manualDayOffset = 0;
-                storage.save('manualDayOffset', manualDayOffset);
-                updateOffsetButtons();
+                // If user manually picks a date in Today mode, reset the offset to 0
+                if (currentViewMode === 'today') {
+                    manualDayOffset = 0;
+                    storage.save('manualDayOffset', manualDayOffset);
+                    updateOffsetButtons();
+                }
                 fetchIslamicData();
             });
         }

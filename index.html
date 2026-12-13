@@ -41,9 +41,10 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            min-height: 100dvh; 
-            overflow: hidden; 
+            height: 100vh;
+            height: 100dvh; 
+            /* Removed overflow: hidden to allow inner scrolling */
+            margin: 0;
         }
 
         /* --- Splash Screen --- */
@@ -146,8 +147,12 @@
             height: 100%;
             background-color: var(--card-bg);
             color: var(--text-main);
+            
+            /* Essential for scrolling */
             overflow-y: auto; 
             overflow-x: hidden;
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS/WebView */
+            
             display: flex;
             flex-direction: column;
             position: relative;
@@ -209,7 +214,8 @@
             flex-direction: column;
             padding: 20px;
             gap: 20px;
-            flex: 1;
+            /* Ensure it grows to fit all content */
+            flex: 1 0 auto; 
         }
 
         /* --- Left Column (Main Info) --- */
@@ -226,12 +232,13 @@
         }
 
         .local-time-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 5px;
+            font-size: 1rem;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
         }
 
-        /* Desktop layout for clock */
         .desktop-clock-layout {
             display: flex;
             flex-direction: column;
@@ -240,7 +247,7 @@
         }
         
         .desktop-date-row {
-            display: contents; /* Default for mobile */
+            display: contents; 
         }
 
         .local-time {
@@ -697,7 +704,7 @@
 
         /* --- Right Column (Tables for Desktop) --- */
         .right-column {
-            display: none; /* Hidden on mobile by default */
+            display: none; 
             flex-direction: column;
             gap: 20px;
             width: 100%;
@@ -883,7 +890,6 @@
 
         /* --- MEDIA QUERIES FOR LARGE SCREENS (Tablets/Desktops) --- */
         @media (min-width: 900px) {
-            /* Split layout into two columns */
             .content-wrapper {
                 flex-direction: row;
                 align-items: flex-start;
@@ -891,6 +897,7 @@
                 padding: 30px;
                 max-width: 1400px;
                 margin: 0 auto;
+                width: 100%;
             }
 
             .left-column {
@@ -899,27 +906,20 @@
             }
 
             .right-column {
-                display: flex; /* Show tables on desktop */
+                display: flex; 
                 width: 50%;
                 max-width: 600px;
-                flex-direction: row; /* Side by side tables */
+                flex-direction: row; 
                 gap: 20px;
             }
 
             .desktop-table-container {
-                flex: 1; /* Each table takes equal space */
+                flex: 1; 
             }
 
-            /* Change alignment for Clock/Date on Desktop */
             .clock-section {
                 text-align: center;
                 margin-bottom: 30px;
-            }
-
-            .desktop-clock-layout {
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
             }
 
             .local-time-label {
@@ -936,22 +936,21 @@
             }
 
             .local-time {
-                order: 1; /* Time on Left */
+                order: 1; 
                 font-size: 3rem;
             }
 
             .local-date {
-                order: 2; /* Date on Right */
+                order: 2; 
                 font-size: 1.2rem;
             }
 
-            /* Adjust moon cards for better spacing */
             .moon-cards-container {
                 gap: 20px;
             }
 
             .moon-card::after {
-                content: "دو بار کلک کریں"; /* Change text for desktop */
+                content: "دو بار کلک کریں"; 
             }
         }
 
@@ -959,9 +958,6 @@
         @media (min-width: 900px) {
             .moon-card::after {
                 display: none; 
-            }
-            .modal-overlay {
-                /* Modals aren't needed on desktop unless specific actions, but we keep them for print fallback */
             }
         }
 
@@ -1013,7 +1009,6 @@
                 overflow: visible !important;
             }
             
-            /* Hide right column in print main if we only want the main card */
             body.print-main .right-column {
                 display: none !important;
             }
@@ -1165,7 +1160,7 @@
                 <div class="left-column">
                     <!-- Clock & Date Section -->
                     <div class="clock-section">
-                        <div class="local-time-label" style="text-align: center; font-size: 1rem; color: var(--text-main); margin-bottom: 10px; font-weight: 600;">آج کی تاریخ</div>
+                        <div class="local-time-label">آج کی تاریخ</div>
                         <div class="desktop-clock-layout">
                             <div class="desktop-date-row">
                                 <div class="local-time" id="local-time">00:00:00 AM</div>
@@ -1819,10 +1814,8 @@
         }
 
         function generateTables() {
-            // Mobile Tables
             populateTable(mobileManzilTableBody, 'manzil');
             populateTable(mobileZodiacTableBody, 'zodiac');
-            // Desktop Tables
             populateTable(desktopManzilTableBody, 'manzil');
             populateTable(desktopZodiacTableBody, 'zodiac');
         }
@@ -2008,7 +2001,7 @@
         function openModal(type) {
             activeTableType = type;
             if (type === 'manzil') {
-                generateTables(); // Ensure tables are up to date
+                generateTables(); 
                 manzilModal.classList.add('active');
             } else if (type === 'zodiac') {
                 generateTables();
@@ -2031,7 +2024,6 @@
         let lastTap = 0;
         function handleDoubleTap(type) {
             return function(e) {
-                // Only trigger on mobile (where desktop tables are hidden)
                 if (window.innerWidth > 900) return; 
 
                 const currentTime = new Date().getTime();
@@ -2057,7 +2049,7 @@
         // --- Print Functions ---
         function printMainLayout() {
             if (window.AndroidPrint) {
-                window.AndroidPrint(); // Hook for MIT App Inventor WebViewer
+                window.AndroidPrint(); 
                 return;
             }
             document.body.classList.add('print-main');
@@ -2067,10 +2059,10 @@
 
         function printTableOnly() {
             if (window.AndroidPrint) {
-                window.AndroidPrint(); // Hook for MIT App Inventor WebViewer
+                window.AndroidPrint(); 
                 return;
             }
-            generateTables(); // Ensure tables are populated
+            generateTables(); 
             document.body.classList.add('print-table');
             window.print();
             setTimeout(() => { document.body.classList.remove('print-table'); }, 1000);

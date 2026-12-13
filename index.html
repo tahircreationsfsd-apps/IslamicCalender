@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Islamic Daily Clock</title>
+    <title>اسلامی روزانہ گھڑی</title>
+    
+    <!-- Google Fonts: Noto Nastaliq Urdu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- SunCalc for precise astronomical calculations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
+
     <style>
         :root {
             --bg-color: #1e2a38;
@@ -19,7 +28,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Noto Nastaliq Urdu', serif;
         }
 
         body {
@@ -31,10 +40,9 @@
             padding: 20px;
         }
 
-        /* Main App Container */
         .app-container {
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
             background-color: var(--card-bg);
             border-radius: 25px;
             padding: 25px;
@@ -42,7 +50,6 @@
             color: var(--text-main);
         }
 
-        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
@@ -57,25 +64,25 @@
 
         .header .moon-icon {
             color: var(--accent-gold);
-            font-size: 1.5rem;
+            font-size: 1.8rem;
         }
 
-        /* Local Time Section */
         .local-time-label {
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
-            letter-spacing: 1px;
             margin-bottom: 5px;
         }
 
         .local-time {
-            font-size: 2.5rem;
+            font-size: 2.2rem;
             font-weight: 700;
             margin-bottom: 5px;
+            direction: ltr; /* Keep time LTR */
+            text-align: right; /* Align right for Urdu container */
         }
 
         .local-date {
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: #d1d8e0;
             margin-bottom: 20px;
         }
@@ -86,7 +93,6 @@
             margin: 20px 0;
         }
 
-        /* Hijri Section */
         .hijri-section {
             text-align: center;
             margin-bottom: 25px;
@@ -99,20 +105,20 @@
         }
 
         .hijri-date {
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             color: var(--accent-gold);
             font-weight: 600;
             margin-bottom: 5px;
         }
 
         .hijri-year {
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 5px;
         }
 
         .hijri-label {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
         }
 
@@ -128,6 +134,7 @@
             flex: 1;
             border-radius: 15px;
             padding: 15px;
+            text-align: center;
         }
 
         .sun-card svg {
@@ -146,14 +153,80 @@
         }
 
         .sun-time {
-            font-size: 1.8rem;
+            font-size: 1.6rem;
             font-weight: 700;
-            line-height: 1.1;
+            line-height: 1.2;
+            direction: ltr;
         }
 
         .sun-time span {
-            font-size: 1rem;
+            font-size: 0.9rem;
             font-weight: 400;
+        }
+
+        /* Manzil Section */
+        .manzil-section {
+            background-color: var(--card-inner-bg);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid rgba(232, 200, 138, 0.3);
+        }
+
+        .manzil-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .manzil-header svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--accent-gold);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .manzil-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .manzil-name {
+            font-size: 1.8rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .manzil-timing {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.85rem;
+            color: #d1d8e0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 10px;
+        }
+
+        .manzil-timing div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .manzil-timing span:first-child {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        
+        .manzil-timing span:last-child {
+            font-weight: 600;
+            direction: ltr;
+            color: #fff;
         }
 
         /* Location Section */
@@ -167,7 +240,7 @@
             justify-content: center;
             align-items: center;
             gap: 5px;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: #d1d8e0;
             margin-bottom: 10px;
         }
@@ -188,7 +261,6 @@
             transition: opacity 0.3s;
         }
 
-        /* Controls & Date Picker */
         .controls {
             display: flex;
             flex-direction: column;
@@ -205,7 +277,7 @@
         .date-picker-container label {
             font-size: 0.8rem;
             color: var(--text-muted);
-            margin-left: 5px;
+            margin-right: 5px;
         }
 
         .date-input {
@@ -219,6 +291,8 @@
             outline: none;
             cursor: pointer;
             font-family: inherit;
+            direction: ltr; /* Date input needs LTR */
+            text-align: right;
         }
 
         .date-input::-webkit-calendar-picker-indicator {
@@ -235,6 +309,7 @@
             cursor: pointer;
             font-size: 1rem;
             transition: background 0.2s;
+            font-family: inherit;
         }
 
         .btn:hover {
@@ -249,6 +324,7 @@
             gap: 8px;
             font-weight: 600;
             background-color: #2c3e50;
+            font-size: 1.1rem;
         }
 
         .btn-refresh svg {
@@ -257,10 +333,21 @@
             fill: currentColor;
         }
 
-        /* Loading State */
         .loading {
             opacity: 0.5;
             pointer-events: none;
+        }
+
+        /* Custom Scrollbar for RTL */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--card-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #405b77;
+            border-radius: 4px;
         }
     </style>
 </head>
@@ -269,23 +356,23 @@
     <div class="app-container" id="app">
         <!-- Header -->
         <div class="header">
-            <h1>Islamic Daily Clock</h1>
+            <h1>اسلامی روزانہ گھڑی</h1>
             <div class="moon-icon">☪</div>
         </div>
 
         <!-- Local Time -->
-        <div class="local-time-label">YOUR LOCAL TIME</div>
+        <div class="local-time-label">آپ کا مقامی وقت</div>
         <div class="local-time" id="local-time">00:00:00 AM</div>
-        <div class="local-date" id="local-date">Loading...</div>
+        <div class="local-date" id="local-date">لوڈ ہو رہا ہے...</div>
 
         <div class="divider"></div>
 
         <!-- Hijri Date -->
         <div class="hijri-section">
             <div class="moon-icon">☪</div>
-            <div class="hijri-date" id="hijri-date">-- Month</div>
-            <div class="hijri-year" id="hijri-year">---- AH</div>
-            <div class="hijri-label">Hijri Calendar</div>
+            <div class="hijri-date" id="hijri-date">-- مہینہ</div>
+            <div class="hijri-year" id="hijri-year">---- ھ</div>
+            <div class="hijri-label">ہجری کیلنڈر</div>
         </div>
 
         <div class="divider"></div>
@@ -304,7 +391,7 @@
                     <line x1="23" y1="22" x2="1" y2="22"></line>
                     <polyline points="8 6 12 2 16 6"></polyline>
                 </svg>
-                <div class="sun-label">SUNRISE</div>
+                <div class="sun-label">طلوعِ آفتاب</div>
                 <div class="sun-time" id="sunrise-time">--:--<span>AM</span></div>
             </div>
 
@@ -320,8 +407,29 @@
                     <line x1="23" y1="22" x2="1" y2="22"></line>
                     <polyline points="16 6 12 10 8 6"></polyline>
                 </svg>
-                <div class="sun-label">SUNSET</div>
+                <div class="sun-label">غروبِ آفتاب</div>
                 <div class="sun-time" id="sunset-time">--:--<span>PM</span></div>
+            </div>
+        </div>
+
+        <!-- Manzil Section (Moon Mansion) -->
+        <div class="manzil-section">
+            <div class="manzil-header">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="manzil-title">چاند کی موجودہ منزل</span>
+            </div>
+            <div class="manzil-name" id="manzil-name">--</div>
+            <div class="manzil-timing">
+                <div>
+                    <span>شروع</span>
+                    <span id="manzil-start">--:--</span>
+                </div>
+                <div>
+                    <span>اختتام</span>
+                    <span id="manzil-end">--:--</span>
+                </div>
             </div>
         </div>
 
@@ -329,34 +437,41 @@
         <div class="location-section">
             <div class="location-text">
                 <span class="location-icon">📍</span>
-                <span id="location-text">Current GPS Location</span>
+                <span id="location-text">موجودہ جی پی ایس مقام</span>
             </div>
-            <div class="status-badge" id="status-badge">Data Updated</div>
+            <div class="status-badge" id="status-badge">ڈیٹا اپ ڈیٹ ہو گیا</div>
         </div>
 
-        <!-- Controls: Date Picker & Refresh -->
+        <!-- Controls -->
         <div class="controls">
             <div class="date-picker-container">
-                <label for="date-selector">Select Date:</label>
+                <label for="date-selector">تاریخ منتخب کریں:</label>
                 <input type="date" id="date-selector" class="date-input">
             </div>
             <button class="btn btn-refresh" onclick="refreshData()">
                 <svg viewBox="0 0 24 24">
                     <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
                 </svg>
-                REFRESH
+                ریفریش کریں
             </button>
         </div>
     </div>
 
     <script>
+        // --- Arabic/Urdu Names of the 28 Lunar Mansions (Manazil al-Qamar) ---
+        const manazilNames = [
+            "شرطین", "بطین", "ثریا", "دبران", "ہقعة", "ہنعة", "ذراع",
+            "نثرة", "طرف", "جبهة", "زبرة", "صرفة", "عواء", "سماک",
+            "غفر", "زبانین", "اکلیل", "قلب", "شولہ", "نعائم", "بلدہ",
+            "سعد ذابح", "سعد بلع", "سعد سعود", "سعد اخبیہ", "مقدم", "مؤخر", "بطن الحوت"
+        ];
+
         // State variables
         let lat = null;
         let lon = null;
         let clockInterval = null;
-        let sunsetCheckInterval = null;
-        let currentSunsetTime = null; // Store today's sunset time
-        let hasAdvancedToday = false; // Prevent multiple advances in one day
+        let currentSunsetTime = null;
+        let hasAdvancedToday = false;
 
         // DOM Elements
         const localTimeEl = document.getElementById('local-time');
@@ -365,11 +480,115 @@
         const hijriYearEl = document.getElementById('hijri-year');
         const sunriseEl = document.getElementById('sunrise-time');
         const sunsetEl = document.getElementById('sunset-time');
+        const manzilNameEl = document.getElementById('manzil-name');
+        const manzilStartEl = document.getElementById('manzil-start');
+        const manzilEndEl = document.getElementById('manzil-end');
         const statusBadge = document.getElementById('status-badge');
         const appEl = document.getElementById('app');
         const dateSelector = document.getElementById('date-selector');
 
-        // Format time from 24h to 12h with AM/PM
+        // --- Astronomy Helper Functions ---
+
+        // Get Moon's ecliptic longitude in degrees (0-360)
+        function getMoonEclipticLongitude(date) {
+            const jd = date.getTime() / 86400000 + 2440587.5; // Julian Date
+            const T = (jd - 2451545.0) / 36525.0; // Julian centuries since J2000.0
+            
+            // Simplified lunar theory (Meeus, low precision)
+            // Mean longitude
+            let L = 218.3164477 + 481267.88123421 * T;
+            // Mean anomaly
+            let M = 134.9633964 + 477198.8675055 * T;
+            // Argument of latitude
+            let F = 93.2720950 + 483202.0175233 * T;
+            // Ecliptic longitude
+            let lambda = L + 6.288774 * Math.sin(M * Math.PI / 180) + 
+                         1.274027 * Math.sin((2*F - M) * Math.PI / 180) + 
+                         0.658314 * Math.sin(2*F * Math.PI / 180);
+            
+            // Normalize to 0-360
+            lambda = lambda % 360;
+            if (lambda < 0) lambda += 360;
+            return lambda;
+        }
+
+        // Format date to local string HH:MM
+        function formatTimeOnly(date) {
+            if (!date) return "--:--";
+            let h = date.getHours();
+            let m = date.getMinutes();
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12;
+            h = h ? h : 12;
+            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')} ${ampm}`;
+        }
+
+        // Calculate current Manzil and its boundaries
+        function calculateManzil() {
+            const now = new Date();
+            const currentLon = getMoonEclipticLongitude(now);
+            
+            // Each Manzil is 360/28 = 12.857142857 degrees
+            const manzilSize = 360 / 28;
+            const manzilIndex = Math.floor(currentLon / manzilSize) % 28;
+            
+            // Display Name
+            manzilNameEl.textContent = manazilNames[manzilIndex];
+
+            // Calculate Start Time: Find when moon was at (manzilIndex * manzilSize)
+            const startDegree = manzilIndex * manzilSize;
+            const endDegree = (manzilIndex + 1) * manzilSize;
+            
+            // Binary search for start time (up to 2.5 days ago)
+            let startTime = findLongitudeCrossing(startDegree, now, -2.5, 0);
+            let endTime = findLongitudeCrossing(endDegree, now, 0, 2.5);
+
+            manzilStartEl.textContent = startTime ? formatTimeOnly(startTime) : "حساب جاری...";
+            manzilEndEl.textContent = endTime ? formatTimeOnly(endTime) : "حساب جاری...";
+        }
+
+        // Helper to find when Moon crosses a specific longitude
+        function findLongitudeCrossing(targetLon, currentDate, minDays, maxDays) {
+            // Simple numerical search with fine steps
+            let startMs = currentDate.getTime() + (minDays * 86400000);
+            let endMs = currentDate.getTime() + (maxDays * 86400000);
+            let step = 3600000; // 1 hour step
+            
+            let prevTime = new Date(startMs);
+            let prevLon = getMoonEclipticLongitude(prevTime);
+            
+            // Handle wrap-around logic
+            for (let t = startMs + step; t <= endMs; t += step) {
+                let currTime = new Date(t);
+                let currLon = getMoonEclipticLongitude(currTime);
+                
+                let diff = currLon - prevLon;
+                // Adjust for 360/0 crossing
+                if (diff < -180) diff += 360;
+                if (diff > 180) diff -= 360;
+
+                let targetDiff = targetLon - prevLon;
+                if (targetDiff < -180) targetDiff += 360;
+                if (targetDiff > 180) targetDiff -= 360;
+
+                // Check if target falls between prev and curr
+                if ((diff > 0 && targetDiff >= 0 && targetDiff <= diff) || 
+                    (diff < 0 && targetDiff <= 0 && targetDiff >= diff)) {
+                    
+                    // Linear interpolation for better accuracy
+                    let ratio = (diff !== 0) ? (targetDiff / diff) : 0;
+                    let resultTime = new Date(prevTime.getTime() + (t - prevTime.getTime()) * ratio);
+                    return resultTime;
+                }
+                
+                prevTime = currTime;
+                prevLon = currLon;
+            }
+            return null;
+        }
+
+        // --- End Astronomy Helpers ---
+
         function formatTime(timeStr) {
             if (!timeStr) return "--:--";
             let [hours, minutes] = timeStr.split(':');
@@ -381,7 +600,6 @@
             return `${strHours}:${minutes} <span>${ampm}</span>`;
         }
 
-        // Helper to get local date string YYYY-MM-DD
         function getLocalDateString(dateObj) {
             const yyyy = dateObj.getFullYear();
             const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -389,11 +607,9 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        // Update Live Clock and Check for Sunset Advancement
         function updateClockAndCheckSunset() {
             const now = new Date();
             
-            // 1. Update Clock UI
             let hours = now.getHours();
             let minutes = now.getMinutes();
             let seconds = now.getSeconds();
@@ -409,48 +625,38 @@
             localTimeEl.innerHTML = `${strHours}:${strMinutes}:${strSeconds} ${ampm}`;
 
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-            localDateEl.textContent = now.toLocaleDateString('en-GB', options);
+            localDateEl.textContent = now.toLocaleDateString('ur-PK', options);
 
-            // 2. Check for Sunset Logic
-            // Only check if we have fetched data, the date picker is set to today, and we haven't already advanced
+            // Update Manzil every minute (less intensive)
+            if (seconds % 60 === 0) {
+                calculateManzil();
+            }
+
             if (currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
                 const currentTotalMinutes = (now.getHours() * 60) + now.getMinutes();
-                
-                // Sunset is usually like "17:02". Convert to minutes.
                 const [sunsetH, sunsetM] = currentSunsetTime.split(':');
                 const sunsetTotalMinutes = (parseInt(sunsetH) * 60) + parseInt(sunsetM);
 
                 if (currentTotalMinutes >= sunsetTotalMinutes) {
-                    console.log("Sunset passed. Advancing to next Islamic day.");
-                    hasAdvancedToday = true; // Prevent loop
-                    
-                    // Advance the date picker by 1 day
+                    hasAdvancedToday = true; 
                     const tomorrow = new Date(now);
                     tomorrow.setDate(tomorrow.getDate() + 1);
                     dateSelector.value = getLocalDateString(tomorrow);
-                    
-                    // Fetch new data for tomorrow
                     fetchIslamicData();
                 }
             }
         }
 
-        // Fetch Data from Aladhan API based on selected date
         async function fetchIslamicData() {
             if (lat === null || lon === null) return;
 
             appEl.classList.add('loading');
-
             const selectedDate = dateSelector.value;
-            if (!selectedDate) {
-                appEl.classList.remove('loading');
-                return;
-            }
+            if (!selectedDate) { appEl.classList.remove('loading'); return; }
 
             const [year, month, day] = selectedDate.split('-');
             const dateString = `${day}-${month}-${year}`;
-
-            const url = `https://api.aladhan.com/v1/timings/${dateString}?latitude=${lat}&longitude=${lon}&method=2`;
+            const url = `https://api.aladhan.com/v1/timings/${dateString}?latitude=${lat}&longitude=${lon}&method=1`;
 
             try {
                 const response = await fetch(url);
@@ -463,19 +669,17 @@
                     sunriseEl.innerHTML = formatTime(timings.Sunrise);
                     sunsetEl.innerHTML = formatTime(timings.Sunset);
                     
+                    // Translate Hijri month roughly or keep English for now
                     hijriDateEl.textContent = `${hijri.day} ${hijri.month.en}`;
-                    hijriYearEl.textContent = `${hijri.year} AH`;
-
-                    // Store raw sunset time for the live check
+                    hijriYearEl.textContent = `${hijri.year} ھ`;
+                    
                     currentSunsetTime = timings.Sunset;
+                    
+                    // Update Manzil immediately upon data fetch
+                    calculateManzil();
 
                     statusBadge.style.opacity = '1';
-                    setTimeout(() => {
-                        statusBadge.style.opacity = '0';
-                    }, 2000);
-
-                } else {
-                    console.error("API Error", data);
+                    setTimeout(() => { statusBadge.style.opacity = '0'; }, 2000);
                 }
             } catch (error) {
                 console.error("Fetch Error", error);
@@ -484,64 +688,52 @@
             }
         }
 
-        // Get Location
         function getLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                     (position) => {
                         lat = position.coords.latitude;
                         lon = position.coords.longitude;
-                        document.getElementById('location-text').textContent = "Location Found (GPS)";
+                        document.getElementById('location-text').textContent = "مقام مل گیا (جی پی ایس)";
                         fetchIslamicData();
                     },
                     (error) => {
-                        console.error("Error getting location: ", error);
-                        document.getElementById('location-text').textContent = "Location Access Denied (Using Default)";
-                        lat = 21.4225; // Mecca fallback
-                        lon = 39.8262;
+                        document.getElementById('location-text').textContent = "مقام تک رسائی نہیں (ڈیفالٹ)";
+                        lat = 21.4225; lon = 39.8262; // Mecca
                         fetchIslamicData();
                     }
                 );
             } else {
-                alert("Geolocation is not supported by this browser.");
-                lat = 21.4225;
-                lon = 39.8262;
+                lat = 21.4225; lon = 39.8262;
                 fetchIslamicData();
             }
         }
 
-        // Manual Refresh Button Logic
         function refreshData() {
-            // Reset the sunset advanced flag if they manually refresh
             hasAdvancedToday = false; 
             getLocation();
         }
 
-        // Initialize App
         function initApp() {
-            // Set Date to Today on Load
             const today = new Date();
             dateSelector.value = getLocalDateString(today);
             
             getLocation();
             
-            // Live Clock and Sunset checker (runs every second)
             if (clockInterval) clearInterval(clockInterval);
             updateClockAndCheckSunset();
             clockInterval = setInterval(updateClockAndCheckSunset, 1000);
 
-            // Listen for manual date changes
+            // Initial Manzil calculation
+            calculateManzil();
+
             dateSelector.addEventListener('change', () => {
-                // If user manually changes date, reset the sunset check flag 
-                // to avoid abrupt auto-changes if they picked today
                 hasAdvancedToday = false; 
                 fetchIslamicData();
             });
         }
 
-        // Run on load
         window.onload = initApp;
-
     </script>
 </body>
 </html>

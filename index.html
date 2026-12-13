@@ -29,6 +29,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Noto Nastaliq Urdu', serif;
+            -webkit-tap-highlight-color: transparent; /* Remove blue highlight on mobile tap */
         }
 
         body {
@@ -172,6 +173,25 @@
             margin-bottom: 20px;
             text-align: center;
             border: 1px solid rgba(232, 200, 138, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .manzil-section:active {
+            transform: scale(0.98);
+        }
+
+        .manzil-section::after {
+            content: "مکمل فہرست کے لیے دو بار ٹیپ کریں";
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            opacity: 0.8;
         }
 
         .manzil-header {
@@ -247,6 +267,7 @@
         .location-section {
             text-align: center;
             margin-bottom: 20px;
+            margin-top: 25px; /* Extra margin due to Manzil tooltip */
         }
 
         .location-text {
@@ -351,6 +372,127 @@
             opacity: 0.5;
             pointer-events: none;
         }
+
+        /* --- Modal / Popup Styles --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            width: 95%;
+            max-width: 600px;
+            max-height: 85vh;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(232, 200, 138, 0.3);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background-color: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            z-index: 10;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+            color: var(--accent-gold);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 5px;
+        }
+
+        .close-btn:hover {
+            color: white;
+        }
+
+        .modal-body {
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            color: var(--accent-gold);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            background-color: var(--card-bg);
+            border-bottom: 2px solid rgba(232, 200, 138, 0.3);
+            font-size: 0.9rem;
+        }
+
+        td {
+            color: #d1d8e0;
+            vertical-align: middle;
+        }
+
+        .td-name {
+            font-weight: 600;
+            color: white;
+            font-size: 1rem;
+            min-width: 70px;
+        }
+
+        .td-time {
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        /* Highlight Current Manzil */
+        .current-manzil-row {
+            background-color: rgba(232, 200, 138, 0.15);
+            border-right: 3px solid var(--accent-gold);
+        }
+
+        .current-manzil-row td {
+            color: var(--accent-gold);
+        }
     </style>
 </head>
 <body>
@@ -381,7 +523,6 @@
 
         <!-- Sun Times -->
         <div class="sun-grid">
-            <!-- Sunrise -->
             <div class="sun-card">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 18a5 5 0 0 0-10 0"></path>
@@ -397,7 +538,6 @@
                 <div class="sun-time" id="sunrise-time">--:--<span>AM</span></div>
             </div>
 
-            <!-- Sunset -->
             <div class="sun-card">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 18a5 5 0 0 0-10 0"></path>
@@ -414,8 +554,8 @@
             </div>
         </div>
 
-        <!-- Manzil Section (Moon Mansion) -->
-        <div class="manzil-section">
+        <!-- Manzil Section (Clickable) -->
+        <div class="manzil-section" id="manzil-card">
             <div class="manzil-header">
                 <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -424,7 +564,6 @@
             </div>
             <div class="manzil-name" id="manzil-name">--</div>
             
-            <!-- New Solar Date Badge -->
             <div class="manzil-solar-date" id="manzil-solar-date">-- تاریخ</div>
             
             <div class="manzil-timing">
@@ -463,6 +602,30 @@
         </div>
     </div>
 
+    <!-- Modal for Manazil Table -->
+    <div class="modal-overlay" id="manzil-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>منازلِ قمر (چاند کے 28 منازل)</h2>
+                <button class="close-btn" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>منزل</th>
+                            <th>شروع وقت</th>
+                            <th>اختتام وقت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manzil-table-body">
+                        <!-- Rows generated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <script>
         // --- Arabic/Urdu Names of the 28 Lunar Mansions (Manazil al-Qamar) ---
         const manazilNames = [
@@ -478,6 +641,7 @@
         let clockInterval = null;
         let currentSunsetTime = null;
         let hasAdvancedToday = false;
+        let currentManzilIndex = 0;
 
         // DOM Elements
         const localTimeEl = document.getElementById('local-time');
@@ -487,6 +651,7 @@
         const sunriseEl = document.getElementById('sunrise-time');
         const sunsetEl = document.getElementById('sunset-time');
         
+        const manzilCard = document.getElementById('manzil-card');
         const manzilNameEl = document.getElementById('manzil-name');
         const manzilSolarDateEl = document.getElementById('manzil-solar-date');
         const manzilStartEl = document.getElementById('manzil-start');
@@ -495,10 +660,12 @@
         const statusBadge = document.getElementById('status-badge');
         const appEl = document.getElementById('app');
         const dateSelector = document.getElementById('date-selector');
+        
+        const modal = document.getElementById('manzil-modal');
+        const tableBody = document.getElementById('manzil-table-body');
 
         // --- Astronomy Helper Functions ---
 
-        // Get Moon's ecliptic longitude in degrees (0-360)
         function getMoonEclipticLongitude(date) {
             const jd = date.getTime() / 86400000 + 2440587.5; 
             const T = (jd - 2451545.0) / 36525.0; 
@@ -515,7 +682,6 @@
             return lambda;
         }
 
-        // Format date and time for the Manzil start/end
         function formatDateTime(date) {
             if (!date) return "--:--";
             let h = date.getHours();
@@ -525,7 +691,6 @@
             h = h ? h : 12;
             const timeStr = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')} ${ampm}`;
             
-            // Format: "13 دسمبر"
             const d = date.getDate();
             const monthsUr = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"];
             const monthStr = monthsUr[date.getMonth()];
@@ -533,38 +698,33 @@
             return `${d} ${monthStr}<br>${timeStr}`;
         }
 
-        // Calculate current Manzil and its boundaries
         function calculateManzil() {
             const now = new Date();
             const currentLon = getMoonEclipticLongitude(now);
             
             const manzilSize = 360 / 28;
-            const manzilIndex = Math.floor(currentLon / manzilSize) % 28;
+            currentManzilIndex = Math.floor(currentLon / manzilSize) % 28;
             
-            // Display Name
-            manzilNameEl.textContent = manazilNames[manzilIndex];
+            manzilNameEl.textContent = manazilNames[currentManzilIndex];
 
-            // Display current Solar Date inside the Manzil card
             const d = now.getDate();
             const monthsUr = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"];
             manzilSolarDateEl.textContent = `${d} ${monthsUr[now.getMonth()]} ${now.getFullYear()}`;
 
-            const startDegree = manzilIndex * manzilSize;
-            const endDegree = (manzilIndex + 1) * manzilSize;
+            const startDegree = currentManzilIndex * manzilSize;
+            const endDegree = (currentManzilIndex + 1) * manzilSize;
             
             let startTime = findLongitudeCrossing(startDegree, now, -2.5, 0);
             let endTime = findLongitudeCrossing(endDegree, now, 0, 2.5);
 
-            // Update UI with date + time for start and end
             manzilStartEl.innerHTML = startTime ? formatDateTime(startTime) : "حساب جاری...";
             manzilEndEl.innerHTML = endTime ? formatDateTime(endTime) : "حساب جاری...";
         }
 
-        // Helper to find when Moon crosses a specific longitude
         function findLongitudeCrossing(targetLon, currentDate, minDays, maxDays) {
             let startMs = currentDate.getTime() + (minDays * 86400000);
             let endMs = currentDate.getTime() + (maxDays * 86400000);
-            let step = 3600000; // 1 hour step
+            let step = 3600000; // 1 hour
             
             let prevTime = new Date(startMs);
             let prevLon = getMoonEclipticLongitude(prevTime);
@@ -585,14 +745,69 @@
                     (diff < 0 && targetDiff <= 0 && targetDiff >= diff)) {
                     
                     let ratio = (diff !== 0) ? (targetDiff / diff) : 0;
-                    let resultTime = new Date(prevTime.getTime() + (t - prevTime.getTime()) * ratio);
-                    return resultTime;
+                    return new Date(prevTime.getTime() + (t - prevTime.getTime()) * ratio);
                 }
-                
                 prevTime = currTime;
                 prevLon = currLon;
             }
             return null;
+        }
+
+        // --- Generate Full Manzil Table ---
+        function generateManzilTable() {
+            tableBody.innerHTML = ''; // Clear previous
+            const now = new Date();
+            
+            // We want to show the full lunar cycle. 
+            // Start from the beginning of the current Manzil to map out all 28.
+            const manzilSize = 360 / 28;
+            let currentStart = findLongitudeCrossing(currentManzilIndex * manzilSize, now, -2.5, 0) || now;
+
+            for (let i = 0; i < 28; i++) {
+                // Calculate actual index (wrap around 0-27)
+                const mIndex = (currentManzilIndex + i) % 28;
+                
+                // Current Manzil uses the exact start time we already found
+                let startTime = (i === 0) ? currentStart : findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, 0, 2.5);
+                
+                // If startTime failed, try finding from a day before
+                if (!startTime && i !== 0) {
+                    startTime = findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, -1, 2.5);
+                }
+                
+                // End time is when it crosses the next boundary
+                let endTime = null;
+                if (startTime) {
+                    endTime = findLongitudeCrossing(((mIndex + 1) * manzilSize) % 360, startTime, 0, 2.5);
+                }
+
+                // Create Table Row
+                const tr = document.createElement('tr');
+                if (mIndex === currentManzilIndex && i === 0) {
+                    tr.classList.add('current-manzil-row');
+                }
+                
+                // Format dates
+                const startStr = startTime ? formatDateTime(startTime) : "نامعلوم";
+                const endStr = endTime ? formatDateTime(endTime) : "نامعلوم";
+
+                tr.innerHTML = `
+                    <td class="td-name">${manazilNames[mIndex]}</td>
+                    <td class="td-time">${startStr}</td>
+                    <td class="td-time">${endStr}</td>
+                `;
+                
+                tableBody.appendChild(tr);
+
+                // Set currentStart for the next iteration to speed up calculation
+                if (endTime) {
+                    currentStart = endTime;
+                } else if (startTime) {
+                    // Fallback if end wasn't found (e.g. end of 2.5 day window)
+                    // Add roughly 1 day to continue
+                    currentStart = new Date(startTime.getTime() + 86400000); 
+                }
+            }
         }
 
         // --- End Astronomy Helpers ---
@@ -635,7 +850,6 @@
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
             localDateEl.textContent = now.toLocaleDateString('ur-PK', options);
 
-            // Update Manzil every minute
             if (seconds === 0) {
                 calculateManzil();
             }
@@ -719,6 +933,40 @@
             hasAdvancedToday = false; 
             getLocation();
         }
+
+        // --- Modal Logic ---
+        function openModal() {
+            generateManzilTable();
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        // Close modal if clicked outside content
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // --- Touch / Double Click Logic for Card ---
+        let lastTap = 0;
+        manzilCard.addEventListener('touchend', (e) => {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+            if (tapLength < 300 && tapLength > 0) {
+                e.preventDefault();
+                openModal();
+            }
+            lastTap = currentTime;
+        });
+
+        manzilCard.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            openModal();
+        });
 
         function initApp() {
             const today = new Date();

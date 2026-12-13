@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>اسلامی روزانہ گھڑی</title>
     
-    <!-- Google Fonts: Noto Nastaliq Urdu -->
+    <!-- Google Fonts: Noto Nastaliq Urdu & Amiri (for Arabic Calligraphy) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
     
     <!-- SunCalc for precise astronomical calculations -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/suncalc/1.9.0/suncalc.min.js"></script>
@@ -94,6 +94,7 @@
             margin: 20px 0;
         }
 
+        /* Hijri Date Redesign */
         .hijri-section {
             text-align: center;
             margin-bottom: 25px;
@@ -105,22 +106,34 @@
             margin-bottom: 10px;
         }
 
-        .hijri-date {
-            font-size: 1.6rem;
+        .hijri-day-large {
+            font-size: 3.5rem;
             color: var(--accent-gold);
-            font-weight: 600;
-            margin-bottom: 5px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 0;
+        }
+
+        .hijri-month-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+            line-height: 1.4;
+            margin-bottom: 0;
         }
 
         .hijri-year {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 600;
-            margin-bottom: 5px;
+            color: #d1d8e0;
+            margin-top: 5px;
         }
 
         .hijri-label {
             font-size: 0.85rem;
             color: var(--text-muted);
+            margin-top: 5px;
         }
 
         /* Sun Times Grid */
@@ -165,108 +178,115 @@
             font-weight: 400;
         }
 
-        /* Manzil Section */
-        .manzil-section {
+        /* Moon Cards (Manzil & Zodiac) */
+        .moon-cards-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .moon-card {
             background-color: var(--card-inner-bg);
+            flex: 1;
             border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 25px; /* Increased margin */
+            padding: 12px;
             text-align: center;
             border: 1px solid rgba(232, 200, 138, 0.3);
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s;
             position: relative;
         }
 
-        .manzil-section:active {
+        .moon-card:active {
             transform: scale(0.98);
         }
 
-        .manzil-section::after {
-            content: "مکمل فہرست کے لیے دو بار ٹیپ کریں";
+        .moon-card::after {
+            content: "تفصیل کے لیے دو بار ٹیپ کریں";
             position: absolute;
             bottom: -18px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 0.65rem;
+            font-size: 0.6rem;
             color: var(--text-muted);
             white-space: nowrap;
             opacity: 0.8;
         }
 
-        .manzil-header {
+        .card-header {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 8px;
-            margin-bottom: 10px;
+            gap: 5px;
+            margin-bottom: 5px;
         }
 
-        .manzil-header svg {
-            width: 20px;
-            height: 20px;
+        .card-header svg {
+            width: 16px;
+            height: 16px;
             stroke: var(--accent-gold);
             fill: none;
             stroke-width: 2;
         }
 
-        .manzil-title {
-            font-size: 0.9rem;
+        .card-title {
+            font-size: 0.75rem;
             color: var(--text-muted);
         }
 
-        .manzil-name {
-            font-size: 1.8rem;
+        .card-value-large {
+            font-size: 1.3rem;
             color: var(--accent-gold);
             font-weight: 700;
             margin-bottom: 5px;
-            line-height: 1.4;
+            line-height: 1.3;
         }
 
-        .manzil-solar-date {
-            font-size: 0.95rem;
+        .card-sub-date {
+            font-size: 0.7rem;
             color: #fff;
-            margin-bottom: 12px;
             background-color: rgba(255,255,255,0.1);
             display: inline-block;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-family: inherit;
+            padding: 1px 6px;
+            border-radius: 8px;
+            margin-bottom: 8px;
         }
 
-        .manzil-timing {
+        .card-timing {
             display: flex;
             justify-content: space-between;
-            gap: 10px;
-            font-size: 0.85rem;
+            gap: 5px;
+            font-size: 0.7rem;
             color: #d1d8e0;
             border-top: 1px solid rgba(255,255,255,0.1);
-            padding-top: 12px;
+            padding-top: 8px;
         }
 
-        .manzil-timing div {
+        .card-timing div {
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            gap: 1px;
             text-align: center;
         }
 
-        .manzil-timing span:first-child {
+        .card-timing span:first-child {
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 0.6rem;
         }
         
-        .manzil-timing span:last-child {
+        .card-timing span:last-child {
             font-weight: 600;
             color: #fff;
-            font-size: 0.8rem;
+            font-size: 0.7rem;
+            line-height: 1.4;
         }
 
         /* Location Section */
         .location-section {
             text-align: center;
             margin-bottom: 20px;
+            margin-top: 25px;
         }
 
         .location-text {
@@ -526,13 +546,13 @@
             line-height: 1.5;
         }
 
-        /* Highlight Current Manzil */
-        .current-manzil-row {
+        /* Highlight Current Row */
+        .current-row {
             background-color: rgba(232, 200, 138, 0.15);
             border-right: 3px solid var(--accent-gold);
         }
 
-        .current-manzil-row td {
+        .current-row td {
             color: var(--accent-gold);
         }
 
@@ -551,13 +571,11 @@
                 min-height: auto !important;
             }
 
-            /* Force background colors to print */
             * {
                 -webkit-print-color-adjust: exact !important;
                 color-adjust: exact !important;
             }
 
-            /* 1. Print Main Layout Only */
             body.print-main .app-container {
                 display: block !important;
                 width: 100% !important;
@@ -566,7 +584,7 @@
                 border: 1px solid #ccc !important;
                 border-radius: 0 !important;
                 padding: 20px !important;
-                background-color: var(--card-bg) !important; /* Keep dark theme for beauty */
+                background-color: var(--card-bg) !important;
                 color: white !important;
                 margin: 0 auto !important;
                 page-break-inside: avoid;
@@ -578,12 +596,11 @@
 
             body.print-main .controls, 
             body.print-main .btn-print,
-            body.print-main .manzil-section::after,
+            body.print-main .moon-card::after,
             body.print-main .status-badge {
-                display: none !important; /* Hide interactive elements */
+                display: none !important;
             }
 
-            /* 2. Print Table Only */
             body.print-table .app-container {
                 display: none !important;
             }
@@ -630,7 +647,6 @@
                 overflow: visible !important;
             }
 
-            /* Print Table specific styles */
             body.print-table table {
                 page-break-inside: auto;
                 width: 100% !important;
@@ -663,12 +679,12 @@
                 font-size: 0.9rem !important;
             }
 
-            body.print-table .current-manzil-row {
+            body.print-table .current-row {
                 background-color: #f9f9f9 !important;
                 border-right: 3px solid #000 !important;
             }
 
-            body.print-table .current-manzil-row td {
+            body.print-table .current-row td {
                 color: black !important;
                 font-weight: bold;
             }
@@ -691,10 +707,11 @@
 
         <div class="divider"></div>
 
-        <!-- Hijri Date -->
+        <!-- Hijri Date Redesign -->
         <div class="hijri-section">
             <div class="moon-icon">☪</div>
-            <div class="hijri-date" id="hijri-date">-- مہینہ</div>
+            <div class="hijri-day-large" id="hijri-day">--</div>
+            <div class="hijri-month-arabic" id="hijri-month">--</div>
             <div class="hijri-year" id="hijri-year">---- ھ</div>
             <div class="hijri-label">ہجری کیلنڈر</div>
         </div>
@@ -734,26 +751,50 @@
             </div>
         </div>
 
-        <!-- Manzil Section (Clickable) -->
-        <div class="manzil-section" id="manzil-card">
-            <div class="manzil-header">
-                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
-                <span class="manzil-title">چاند کی موجودہ منزل</span>
-            </div>
-            <div class="manzil-name" id="manzil-name">--</div>
-            
-            <div class="manzil-solar-date" id="manzil-solar-date">-- تاریخ</div>
-            
-            <div class="manzil-timing">
-                <div>
-                    <span>شروع وقت</span>
-                    <span id="manzil-start">--:--</span>
+        <!-- Moon Cards Container -->
+        <div class="moon-cards-container">
+            <!-- Manzil Card -->
+            <div class="moon-card" id="manzil-card">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <span class="card-title">منزلِ قمر</span>
                 </div>
-                <div>
-                    <span>اختتام وقت</span>
-                    <span id="manzil-end">--:--</span>
+                <div class="card-value-large" id="manzil-name">--</div>
+                <div class="card-sub-date" id="manzil-solar-date">-- تاریخ</div>
+                <div class="card-timing">
+                    <div>
+                        <span>شروع</span>
+                        <span id="manzil-start">--:--</span>
+                    </div>
+                    <div>
+                        <span>اختتام</span>
+                        <span id="manzil-end">--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zodiac Card -->
+            <div class="moon-card" id="zodiac-card">
+                <div class="card-header">
+                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span class="card-title">برجِ قمر</span>
+                </div>
+                <div class="card-value-large" id="zodiac-name">--</div>
+                <div class="card-sub-date" id="zodiac-solar-date">-- تاریخ</div>
+                <div class="card-timing">
+                    <div>
+                        <span>شروع</span>
+                        <span id="zodiac-start">--:--</span>
+                    </div>
+                    <div>
+                        <span>اختتام</span>
+                        <span id="zodiac-end">--:--</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -794,7 +835,7 @@
     <div class="modal-overlay" id="manzil-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>منازلِ قمر (چاند کے 28 منازل)</h2>
+                <h2 id="manzil-modal-title">منازلِ قمر (28 منازل)</h2>
                 <div class="modal-header-actions">
                     <button class="btn-table-print" onclick="printTableOnly()">
                         <svg viewBox="0 0 24 24">
@@ -822,13 +863,58 @@
         </div>
     </div>
 
+    <!-- Modal for Zodiac Table -->
+    <div class="modal-overlay" id="zodiac-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="zodiac-modal-title">بروجِ فلکی (12 برج)</h2>
+                <div class="modal-header-actions">
+                    <button class="btn-table-print" onclick="printTableOnly()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
+                        </svg>
+                        پی ڈی ایف
+                    </button>
+                    <button class="close-btn" onclick="closeModal()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>برج</th>
+                            <th>شروع وقت</th>
+                            <th>اختتام وقت</th>
+                        </tr>
+                    </thead>
+                    <tbody id="zodiac-table-body">
+                        <!-- Rows generated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // --- Arabic/Urdu Names of the 28 Lunar Mansions (Manazil al-Qamar) ---
+        // --- Data Arrays ---
         const manazilNames = [
             "شرطین", "بطین", "ثریا", "دبران", "ہقعة", "ہنعة", "ذراع",
             "نثرة", "طرف", "جبهة", "زبرة", "صرفة", "عواء", "سماک",
             "غفر", "زبانین", "اکلیل", "قلب", "شولہ", "نعائم", "بلدہ",
             "سعد ذابح", "سعد بلع", "سعد سعود", "سعد اخبیہ", "مقدم", "مؤخر", "بطن الحوت"
+        ];
+
+        // Arabic Zodiac Signs
+        const zodiacNames = [
+            "الحمل", "الثور", "الجوزاء", "السرطان", "الأسد", "العذراء",
+            "المیزان", "العقرب", "القوس", "الجدي", "الدلو", "الحوت"
+        ];
+
+        // Arabic Hijri Months for Display
+        const hijriMonthsArabic = [
+            "مُحَرَّم", "صَفَر", "رَبِيع الأَوَّل", "رَبِيع الآخِر", 
+            "جُمَادَى الأُولَى", "جُمَادَى الآخِرَة", "رَجَب", "شَعْبَان", 
+            "رَمَضَان", "شَوَّال", "ذُو القَعْدَة", "ذُو الحِجَّة"
         ];
 
         // State variables
@@ -838,27 +924,41 @@
         let currentSunsetTime = null;
         let hasAdvancedToday = false;
         let currentManzilIndex = 0;
+        let currentZodiacIndex = 0;
+        let activeTableType = 'manzil'; // 'manzil' or 'zodiac'
 
         // DOM Elements
         const localTimeEl = document.getElementById('local-time');
         const localDateEl = document.getElementById('local-date');
-        const hijriDateEl = document.getElementById('hijri-date');
+        const hijriDayEl = document.getElementById('hijri-day');
+        const hijriMonthEl = document.getElementById('hijri-month');
         const hijriYearEl = document.getElementById('hijri-year');
+        
         const sunriseEl = document.getElementById('sunrise-time');
         const sunsetEl = document.getElementById('sunset-time');
         
+        // Manzil Elements
         const manzilCard = document.getElementById('manzil-card');
         const manzilNameEl = document.getElementById('manzil-name');
         const manzilSolarDateEl = document.getElementById('manzil-solar-date');
         const manzilStartEl = document.getElementById('manzil-start');
         const manzilEndEl = document.getElementById('manzil-end');
         
+        // Zodiac Elements
+        const zodiacCard = document.getElementById('zodiac-card');
+        const zodiacNameEl = document.getElementById('zodiac-name');
+        const zodiacSolarDateEl = document.getElementById('zodiac-solar-date');
+        const zodiacStartEl = document.getElementById('zodiac-start');
+        const zodiacEndEl = document.getElementById('zodiac-end');
+
         const statusBadge = document.getElementById('status-badge');
         const appEl = document.getElementById('app');
         const dateSelector = document.getElementById('date-selector');
         
-        const modal = document.getElementById('manzil-modal');
-        const tableBody = document.getElementById('manzil-table-body');
+        const manzilModal = document.getElementById('manzil-modal');
+        const zodiacModal = document.getElementById('zodiac-modal');
+        const manzilTableBody = document.getElementById('manzil-table-body');
+        const zodiacTableBody = document.getElementById('zodiac-table-body');
 
         // --- Astronomy Helper Functions ---
 
@@ -894,33 +994,51 @@
             return `${d} ${monthStr}<br>${timeStr}`;
         }
 
-        function calculateManzil() {
+        // Calculate Current Moon Position (Manzil & Zodiac)
+        function calculateMoonPositions() {
             const now = new Date();
             const currentLon = getMoonEclipticLongitude(now);
             
+            // --- Manzil Calculation (28 divisions) ---
             const manzilSize = 360 / 28;
             currentManzilIndex = Math.floor(currentLon / manzilSize) % 28;
-            
             manzilNameEl.textContent = manazilNames[currentManzilIndex];
+            
+            const mStartDegree = currentManzilIndex * manzilSize;
+            const mEndDegree = (currentManzilIndex + 1) * manzilSize;
+            
+            let mStartTime = findLongitudeCrossing(mStartDegree, now, -2.5, 0);
+            let mEndTime = findLongitudeCrossing(mEndDegree, now, 0, 2.5);
 
+            // Update Manzil UI
             const d = now.getDate();
             const monthsUr = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"];
             manzilSolarDateEl.textContent = `${d} ${monthsUr[now.getMonth()]} ${now.getFullYear()}`;
+            manzilStartEl.innerHTML = mStartTime ? formatDateTime(mStartTime) : "...";
+            manzilEndEl.innerHTML = mEndTime ? formatDateTime(mEndTime) : "...";
 
-            const startDegree = currentManzilIndex * manzilSize;
-            const endDegree = (currentManzilIndex + 1) * manzilSize;
+            // --- Zodiac Calculation (12 divisions, 30 degrees each) ---
+            const zodiacSize = 360 / 12;
+            currentZodiacIndex = Math.floor(currentLon / zodiacSize) % 12;
+            zodiacNameEl.textContent = zodiacNames[currentZodiacIndex];
+
+            const zStartDegree = currentZodiacIndex * zodiacSize;
+            const zEndDegree = (currentZodiacIndex + 1) * zodiacSize;
             
-            let startTime = findLongitudeCrossing(startDegree, now, -2.5, 0);
-            let endTime = findLongitudeCrossing(endDegree, now, 0, 2.5);
+            let zStartTime = findLongitudeCrossing(zStartDegree, now, -3, 0);
+            let zEndTime = findLongitudeCrossing(zEndDegree, now, 0, 3);
 
-            manzilStartEl.innerHTML = startTime ? formatDateTime(startTime) : "حساب جاری...";
-            manzilEndEl.innerHTML = endTime ? formatDateTime(endTime) : "حساب جاری...";
+            // Update Zodiac UI
+            zodiacSolarDateEl.textContent = `${d} ${monthsUr[now.getMonth()]} ${now.getFullYear()}`;
+            zodiacStartEl.innerHTML = zStartTime ? formatDateTime(zStartTime) : "...";
+            zodiacEndEl.innerHTML = zEndTime ? formatDateTime(zEndTime) : "...";
         }
 
+        // Find crossing time for a given target longitude
         function findLongitudeCrossing(targetLon, currentDate, minDays, maxDays) {
             let startMs = currentDate.getTime() + (minDays * 86400000);
             let endMs = currentDate.getTime() + (maxDays * 86400000);
-            let step = 3600000; // 1 hour
+            let step = 3600000; // 1 hour step for better precision
             
             let prevTime = new Date(startMs);
             let prevLon = getMoonEclipticLongitude(prevTime);
@@ -949,9 +1067,9 @@
             return null;
         }
 
-        // --- Generate Full Manzil Table ---
+        // --- Table Generation ---
         function generateManzilTable() {
-            tableBody.innerHTML = '';
+            manzilTableBody.innerHTML = '';
             const now = new Date();
             const manzilSize = 360 / 28;
             let currentStart = findLongitudeCrossing(currentManzilIndex * manzilSize, now, -2.5, 0) || now;
@@ -959,42 +1077,54 @@
             for (let i = 0; i < 28; i++) {
                 const mIndex = (currentManzilIndex + i) % 28;
                 let startTime = (i === 0) ? currentStart : findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, 0, 2.5);
+                if (!startTime && i !== 0) startTime = findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, -1, 2.5);
                 
-                if (!startTime && i !== 0) {
-                    startTime = findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, -1, 2.5);
-                }
-                
-                let endTime = null;
-                if (startTime) {
-                    endTime = findLongitudeCrossing(((mIndex + 1) * manzilSize) % 360, startTime, 0, 2.5);
-                }
+                let endTime = startTime ? findLongitudeCrossing(((mIndex + 1) * manzilSize) % 360, startTime, 0, 2.5) : null;
 
                 const tr = document.createElement('tr');
-                if (mIndex === currentManzilIndex && i === 0) {
-                    tr.classList.add('current-manzil-row');
-                }
+                if (mIndex === currentManzilIndex && i === 0) tr.classList.add('current-row');
                 
-                const startStr = startTime ? formatDateTime(startTime) : "نامعلوم";
-                const endStr = endTime ? formatDateTime(endTime) : "نامعلوم";
-
                 tr.innerHTML = `
                     <td class="td-name">${manazilNames[mIndex]}</td>
-                    <td class="td-time">${startStr}</td>
-                    <td class="td-time">${endStr}</td>
+                    <td class="td-time">${startTime ? formatDateTime(startTime) : "نامعلوم"}</td>
+                    <td class="td-time">${endTime ? formatDateTime(endTime) : "نامعلوم"}</td>
                 `;
-                
-                tableBody.appendChild(tr);
+                manzilTableBody.appendChild(tr);
 
-                if (endTime) {
-                    currentStart = endTime;
-                } else if (startTime) {
-                    currentStart = new Date(startTime.getTime() + 86400000); 
-                }
+                if (endTime) currentStart = endTime;
+                else if (startTime) currentStart = new Date(startTime.getTime() + 86400000); 
             }
         }
 
-        // --- End Astronomy Helpers ---
+        function generateZodiacTable() {
+            zodiacTableBody.innerHTML = '';
+            const now = new Date();
+            const zodiacSize = 30; // 360/12
+            let currentStart = findLongitudeCrossing(currentZodiacIndex * zodiacSize, now, -3, 0) || now;
 
+            for (let i = 0; i < 12; i++) {
+                const zIndex = (currentZodiacIndex + i) % 12;
+                let startTime = (i === 0) ? currentStart : findLongitudeCrossing((zIndex * zodiacSize) % 360, currentStart, 0, 3);
+                if (!startTime && i !== 0) startTime = findLongitudeCrossing((zIndex * zodiacSize) % 360, currentStart, -1, 3);
+                
+                let endTime = startTime ? findLongitudeCrossing(((zIndex + 1) * zodiacSize) % 360, startTime, 0, 3) : null;
+
+                const tr = document.createElement('tr');
+                if (zIndex === currentZodiacIndex && i === 0) tr.classList.add('current-row');
+                
+                tr.innerHTML = `
+                    <td class="td-name">${zodiacNames[zIndex]}</td>
+                    <td class="td-time">${startTime ? formatDateTime(startTime) : "نامعلوم"}</td>
+                    <td class="td-time">${endTime ? formatDateTime(endTime) : "نامعلوم"}</td>
+                `;
+                zodiacTableBody.appendChild(tr);
+
+                if (endTime) currentStart = endTime;
+                else if (startTime) currentStart = new Date(startTime.getTime() + 86400000); 
+            }
+        }
+
+        // --- Utility Functions ---
         function formatTime(timeStr) {
             if (!timeStr) return "--:--";
             let [hours, minutes] = timeStr.split(':');
@@ -1033,10 +1163,12 @@
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
             localDateEl.textContent = now.toLocaleDateString('ur-PK', options);
 
+            // Update Moon data every minute
             if (seconds === 0) {
-                calculateManzil();
+                calculateMoonPositions();
             }
 
+            // Sunset auto-advance logic
             if (currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
                 const currentTotalMinutes = (now.getHours() * 60) + now.getMinutes();
                 const [sunsetH, sunsetM] = currentSunsetTime.split(':');
@@ -1074,12 +1206,15 @@
                     sunriseEl.innerHTML = formatTime(timings.Sunrise);
                     sunsetEl.innerHTML = formatTime(timings.Sunset);
                     
-                    hijriDateEl.textContent = `${hijri.day} ${hijri.month.en}`;
+                    // Update Hijri Date UI with Arabic Month
+                    const monthIndex = parseInt(hijri.month.number) - 1;
+                    hijriDayEl.textContent = hijri.day;
+                    hijriMonthEl.textContent = hijriMonthsArabic[monthIndex];
                     hijriYearEl.textContent = `${hijri.year} ھ`;
                     
                     currentSunsetTime = timings.Sunset;
                     
-                    calculateManzil();
+                    calculateMoonPositions();
 
                     statusBadge.style.opacity = '1';
                     setTimeout(() => { statusBadge.style.opacity = '0'; }, 2000);
@@ -1118,68 +1253,68 @@
         }
 
         // --- Modal Logic ---
-        function openModal() {
-            generateManzilTable();
-            modal.classList.add('active');
+        function openModal(type) {
+            activeTableType = type;
+            if (type === 'manzil') {
+                generateManzilTable();
+                manzilModal.classList.add('active');
+            } else if (type === 'zodiac') {
+                generateZodiacTable();
+                zodiacModal.classList.add('active');
+            }
         }
 
         function closeModal() {
-            modal.classList.remove('active');
+            manzilModal.classList.remove('active');
+            zodiacModal.classList.remove('active');
         }
 
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closeModal();
-            }
+        // Close modal on outside click
+        [manzilModal, zodiacModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
         });
 
-        // --- Touch / Double Click Logic for Card ---
+        // --- Touch / Double Click Logic for Cards ---
         let lastTap = 0;
-        manzilCard.addEventListener('touchend', (e) => {
-            const currentTime = new Date().getTime();
-            const tapLength = currentTime - lastTap;
-            if (tapLength < 300 && tapLength > 0) {
-                e.preventDefault();
-                openModal();
-            }
-            lastTap = currentTime;
-        });
 
-        manzilCard.addEventListener('dblclick', (e) => {
-            e.preventDefault();
-            openModal();
-        });
+        function handleDoubleTap(type) {
+            return function(e) {
+                const currentTime = new Date().getTime();
+                const tapLength = currentTime - lastTap;
+                if (tapLength < 300 && tapLength > 0) {
+                    e.preventDefault();
+                    openModal(type);
+                }
+                lastTap = currentTime;
+            };
+        }
+
+        manzilCard.addEventListener('touchend', handleDoubleTap('manzil'));
+        manzilCard.addEventListener('dblclick', (e) => { e.preventDefault(); openModal('manzil'); });
+
+        zodiacCard.addEventListener('touchend', handleDoubleTap('zodiac'));
+        zodiacCard.addEventListener('dblclick', (e) => { e.preventDefault(); openModal('zodiac'); });
 
         // --- Print Functions ---
         function printMainLayout() {
-            // Add class to body for print CSS targeting
             document.body.classList.add('print-main');
-            
-            // Trigger Print
             window.print();
-            
-            // Cleanup after print dialog closes
-            setTimeout(() => {
-                document.body.classList.remove('print-main');
-            }, 1000);
+            setTimeout(() => { document.body.classList.remove('print-main'); }, 1000);
         }
 
         function printTableOnly() {
-            // Ensure table is generated
-            if(tableBody.innerHTML === '') generateManzilTable();
+            // Ensure correct table is active before printing
+            if (activeTableType === 'manzil' && manzilTableBody.innerHTML === '') generateManzilTable();
+            if (activeTableType === 'zodiac' && zodiacTableBody.innerHTML === '') generateZodiacTable();
             
-            // Add class to body for print CSS targeting
             document.body.classList.add('print-table');
-            
-            // Trigger Print
             window.print();
-            
-            // Cleanup after print dialog closes
-            setTimeout(() => {
-                document.body.classList.remove('print-table');
-            }, 1000);
+            setTimeout(() => { document.body.classList.remove('print-table'); }, 1000);
         }
 
+        // --- Init ---
         function initApp() {
             const today = new Date();
             dateSelector.value = getLocalDateString(today);
@@ -1190,7 +1325,7 @@
             updateClockAndCheckSunset();
             clockInterval = setInterval(updateClockAndCheckSunset, 1000);
 
-            calculateManzil();
+            calculateMoonPositions();
 
             dateSelector.addEventListener('change', () => {
                 hasAdvancedToday = false; 

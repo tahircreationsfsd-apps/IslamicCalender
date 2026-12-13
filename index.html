@@ -37,9 +37,11 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-            overflow: hidden; /* Hide scrollbars on body to prevent jumping */
+            /* Use dynamic viewport height for mobile browsers */
+            height: 100vh;
+            height: 100dvh; 
+            padding: 15px;
+            overflow: hidden; /* Prevent body from scrolling, only the inner container should */
         }
 
         /* --- Splash Screen --- */
@@ -49,6 +51,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             background-color: var(--card-bg);
             display: flex;
             flex-direction: column;
@@ -88,9 +91,10 @@
             display: none;
             width: 100%;
             max-width: 420px;
-            height: 100%;
-            max-height: 850px;
+            height: 100%; /* Takes full height of the padded body */
             flex-direction: column;
+            justify-content: center; /* For menu view */
+            align-items: center;
         }
 
         .view-container.active {
@@ -99,8 +103,6 @@
 
         /* --- Menu View --- */
         .menu-view {
-            justify-content: center;
-            align-items: center;
             gap: 20px;
         }
 
@@ -144,11 +146,27 @@
             padding: 25px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.2);
             color: var(--text-main);
-            overflow-y: auto;
+            
+            /* Enable scrolling for the content inside the container */
+            overflow-y: auto; 
             overflow-x: hidden;
+            
             display: flex;
             flex-direction: column;
             position: relative;
+            scrollbar-width: thin; /* For Firefox */
+        }
+
+        /* Custom Scrollbar for Webkit */
+        .app-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .app-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .app-container::-webkit-scrollbar-thumb {
+            background-color: #405b77;
+            border-radius: 10px;
         }
 
         .header {
@@ -156,6 +174,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
+            flex-shrink: 0; /* Prevent header from shrinking */
         }
 
         .header h1 {
@@ -212,12 +231,14 @@
             height: 1px;
             background-color: rgba(255, 255, 255, 0.1);
             margin: 20px 0;
+            flex-shrink: 0;
         }
 
         /* Hijri Date Section */
         .hijri-section {
             text-align: center;
             margin-bottom: 15px;
+            flex-shrink: 0;
         }
 
         .hijri-day-large {
@@ -250,12 +271,13 @@
             margin-top: 5px;
         }
 
-        /* Manual Date Adjuster Buttons (Only visible on Today view) */
+        /* Manual Date Adjuster Buttons */
         .manual-date-controls {
             display: flex;
             justify-content: center;
             gap: 10px;
             margin-top: 15px;
+            flex-shrink: 0;
         }
 
         .btn-adjust {
@@ -281,6 +303,7 @@
             display: flex;
             gap: 15px;
             margin-bottom: 20px;
+            flex-shrink: 0;
         }
 
         .sun-card {
@@ -323,6 +346,7 @@
             display: flex;
             gap: 15px;
             margin-bottom: 25px;
+            flex-shrink: 0;
         }
 
         .moon-card {
@@ -427,6 +451,7 @@
             text-align: center;
             margin-bottom: 20px;
             margin-top: 25px;
+            flex-shrink: 0;
         }
 
         .location-text {
@@ -460,6 +485,7 @@
             flex-direction: column;
             gap: 10px;
             margin-bottom: 15px;
+            flex-shrink: 0;
         }
 
         .date-picker-container {
@@ -529,6 +555,8 @@
             color: var(--accent-gold);
             font-size: 1.1rem;
             margin-top: 10px;
+            margin-bottom: 10px; /* Extra margin at bottom for scroll space */
+            flex-shrink: 0;
         }
 
         .btn-print:hover {
@@ -707,6 +735,7 @@
                 color: black !important;
                 display: block !important;
                 padding: 0 !important;
+                height: auto !important;
                 min-height: auto !important;
                 overflow: visible !important;
             }
@@ -739,6 +768,7 @@
                 margin: 0 auto !important;
                 page-break-inside: avoid;
                 height: auto !important;
+                overflow: visible !important;
             }
 
             body.print-main .modal-overlay, 
@@ -1108,7 +1138,7 @@
         let manualDayOffset = 0;
         
         // View Management
-        let currentViewMode = 'today'; // 'today' or 'desired'
+        let currentViewMode = 'today'; 
 
         // DOM Elements
         const localTimeEl = document.getElementById('local-time');
@@ -1159,17 +1189,12 @@
             document.getElementById('app-view').classList.add('active');
 
             if (mode === 'today') {
-                // Show manual controls, hide date picker (or keep it, but auto-advance is active)
                 manualControls.style.display = 'flex';
-                // Always start at today
                 manualDayOffset = 0;
                 updateOffsetButtons();
                 loadTodayDate();
             } else {
-                // Desired Date: Hide manual controls, allow picking any date
                 manualControls.style.display = 'none';
-                // The date picker is now the main control
-                // Default to today's date if no date selected yet
                 if(!dateSelector.value) {
                     dateSelector.value = getLocalDateString(new Date());
                 }
@@ -1180,7 +1205,6 @@
         function goBackToMenu() {
             document.getElementById('app-view').classList.remove('active');
             document.getElementById('menu-view').classList.add('active');
-            // Reset any active states
             manualDayOffset = 0;
         }
 
@@ -1232,22 +1256,19 @@
         }
 
         function calculateMoonPositions() {
-            // We calculate based on the selected date and time
             const selectedDateStr = dateSelector.value;
             let now = new Date();
             
-            // If user selected a specific date, we calculate for that specific day (e.g., at current time on that day)
             if (selectedDateStr) {
                 const [y, m, d] = selectedDateStr.split('-');
                 const target = new Date(y, m - 1, d);
-                // Preserve current time
                 target.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
                 now = target;
             }
 
             const currentLon = getMoonEclipticLongitude(now);
             
-            // --- Manzil Calculation ---
+            // Manzil
             const manzilSize = 360 / 28;
             currentManzilIndex = Math.floor(currentLon / manzilSize) % 28;
             manzilNameEl.textContent = manazilNames[currentManzilIndex];
@@ -1264,7 +1285,7 @@
             manzilStartEl.innerHTML = mStartTime ? formatDateTime(mStartTime) : "...";
             manzilEndEl.innerHTML = mEndTime ? formatDateTime(mEndTime) : "...";
 
-            // --- Zodiac Calculation ---
+            // Zodiac
             const zodiacSize = 360 / 12;
             currentZodiacIndex = Math.floor(currentLon / zodiacSize) % 12;
             zodiacNameEl.textContent = zodiacNames[currentZodiacIndex];
@@ -1315,16 +1336,14 @@
         // --- Table Generation ---
         function generateManzilTable() {
             manzilTableBody.innerHTML = '';
-            // Generate table based on current real-time or selected date
             let baseDate = new Date();
             if (currentViewMode === 'desired' && dateSelector.value) {
                 const [y, m, d] = dateSelector.value.split('-');
                 baseDate = new Date(y, m - 1, d);
-                baseDate.setHours(12, 0, 0); // Use noon for general calculation
+                baseDate.setHours(12, 0, 0); 
             }
             
             const manzilSize = 360 / 28;
-            // Find current index for this base date
             const lon = getMoonEclipticLongitude(baseDate);
             const currentIndex = Math.floor(lon / manzilSize) % 28;
             
@@ -1428,12 +1447,10 @@
             const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
             localDateEl.textContent = now.toLocaleDateString('ur-PK', options);
 
-            // Only update moon positions automatically if we are in 'today' mode
             if (seconds === 0 && currentViewMode === 'today') {
                 calculateMoonPositions();
             }
 
-            // Auto-advance only in Today mode
             if (currentViewMode === 'today' && currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
                 const currentTotalMinutes = (now.getHours() * 60) + now.getMinutes();
                 const [sunsetH, sunsetM] = currentSunsetTime.split(':');
@@ -1620,7 +1637,6 @@
 
         // --- Init ---
         function initApp() {
-            // Load saved offset if any
             const savedOffset = storage.get('manualDayOffset');
             if (savedOffset !== null) {
                 manualDayOffset = savedOffset;
@@ -1629,21 +1645,17 @@
             }
             updateOffsetButtons();
 
-            // Pre-fill date picker with today
             const now = new Date();
             dateSelector.value = getLocalDateString(now);
             
-            // Pre-fetch location so data is ready when user clicks a menu card
             getLocation();
             
             if (clockInterval) clearInterval(clockInterval);
             updateClockAndCheckSunset();
             clockInterval = setInterval(updateClockAndCheckSunset, 1000);
 
-            // Event listener for the date picker (used mainly in 'Desired' mode, but also works in 'Today')
             dateSelector.addEventListener('change', () => {
                 hasAdvancedToday = false; 
-                // If user manually picks a date in Today mode, reset the offset to 0
                 if (currentViewMode === 'today') {
                     manualDayOffset = 0;
                     storage.save('manualDayOffset', manualDayOffset);

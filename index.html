@@ -2,8 +2,8 @@
 <html lang="ur" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اسلامی روزانہ گھڑی</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>اسلامی تاریخ</title>
     
     <!-- Google Fonts: Noto Nastaliq Urdu & Amiri (for Arabic Calligraphy) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,9 +41,8 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            height: 100dvh; 
-            padding: 15px;
+            min-height: 100vh;
+            min-height: 100dvh; 
             overflow: hidden; 
         }
 
@@ -93,8 +92,7 @@
         .view-container {
             display: none;
             width: 100%;
-            max-width: 420px;
-            height: 100%; 
+            height: 100%;
             flex-direction: column;
             justify-content: center; 
             align-items: center;
@@ -107,10 +105,12 @@
         /* --- Menu View --- */
         .menu-view {
             gap: 20px;
+            padding: 20px;
         }
 
         .menu-card {
             width: 100%;
+            max-width: 400px;
             background-color: var(--card-bg);
             border-radius: 25px;
             padding: 40px 20px;
@@ -140,40 +140,42 @@
             color: var(--text-muted);
         }
 
-        /* --- Main App Container --- */
+        /* --- Main App Container (Fills Screen) --- */
         .app-container {
             width: 100%;
             height: 100%;
             background-color: var(--card-bg);
-            border-radius: 25px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
             color: var(--text-main);
-            
             overflow-y: auto; 
             overflow-x: hidden;
-            
             display: flex;
             flex-direction: column;
             position: relative;
             scrollbar-width: thin; 
         }
 
-        .app-container::-webkit-scrollbar { width: 6px; }
+        .app-container::-webkit-scrollbar { width: 8px; }
         .app-container::-webkit-scrollbar-track { background: transparent; }
         .app-container::-webkit-scrollbar-thumb { background-color: #405b77; border-radius: 10px; }
 
+        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            flex-shrink: 0; 
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-shrink: 0;
         }
 
         .header h1 {
-            font-size: 1.4rem;
-            font-weight: 600;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
         }
 
         .header-right {
@@ -201,42 +203,73 @@
             color: var(--accent-gold);
         }
 
+        /* Main Content Wrapper */
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+            flex: 1;
+        }
+
+        /* --- Left Column (Main Info) --- */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Clock Section */
+        .clock-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
         .local-time-label {
             font-size: 0.85rem;
             color: var(--text-muted);
             margin-bottom: 5px;
         }
 
+        /* Desktop layout for clock */
+        .desktop-clock-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .desktop-date-row {
+            display: contents; /* Default for mobile */
+        }
+
         .local-time {
-            font-size: 2.2rem;
+            font-size: 2.5rem;
             font-weight: 700;
-            margin-bottom: 5px;
             direction: ltr; 
-            text-align: right; 
+            color: var(--text-main);
         }
 
         .local-date {
-            font-size: 1rem;
+            font-size: 1.1rem;
             color: #d1d8e0;
-            margin-bottom: 20px;
         }
 
         .divider {
             height: 1px;
             background-color: rgba(255, 255, 255, 0.1);
             margin: 20px 0;
-            flex-shrink: 0;
+            width: 100%;
         }
 
         /* Hijri Date Section */
         .hijri-section {
             text-align: center;
             margin-bottom: 15px;
-            flex-shrink: 0;
         }
 
         .hijri-day-large {
-            font-size: 3.5rem;
+            font-size: 4rem;
             color: var(--accent-gold);
             font-weight: 700;
             line-height: 1.2;
@@ -245,7 +278,7 @@
 
         .hijri-month-arabic {
             font-family: 'Amiri', serif;
-            font-size: 2rem;
+            font-size: 2.2rem;
             color: var(--accent-gold);
             font-weight: 700;
             line-height: 1.4;
@@ -253,7 +286,7 @@
         }
 
         .hijri-year {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: 600;
             color: #d1d8e0;
             margin-top: 5px;
@@ -265,22 +298,21 @@
             margin-top: 5px;
         }
 
-        /* Manual Date Adjuster Buttons */
+        /* Manual Date Adjuster */
         .manual-date-controls {
             display: flex;
             justify-content: center;
             gap: 10px;
             margin-top: 15px;
-            flex-shrink: 0;
         }
 
         .btn-adjust {
             background-color: var(--card-inner-bg);
             border: 1px solid #405b77;
             color: var(--text-main);
-            padding: 6px 15px;
+            padding: 8px 20px;
             border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             cursor: pointer;
             transition: all 0.2s;
         }
@@ -297,7 +329,6 @@
             display: flex;
             gap: 15px;
             margin-bottom: 20px;
-            flex-shrink: 0;
         }
 
         .sun-card {
@@ -340,14 +371,13 @@
             display: flex;
             gap: 15px;
             margin-bottom: 25px;
-            flex-shrink: 0;
         }
 
         .moon-card {
             background-color: var(--card-inner-bg);
             flex: 1;
             border-radius: 15px;
-            padding: 12px;
+            padding: 15px;
             text-align: center;
             border: 1px solid rgba(232, 200, 138, 0.3);
             cursor: pointer;
@@ -445,7 +475,6 @@
             text-align: center;
             margin-bottom: 10px;
             margin-top: 15px;
-            flex-shrink: 0;
         }
 
         .location-text {
@@ -491,7 +520,7 @@
 
         /* --- Manual Location Panel --- */
         #manual-location-panel {
-            display: none; /* Hidden by default */
+            display: none; 
             flex-direction: column;
             gap: 10px;
             background-color: var(--card-inner-bg);
@@ -528,7 +557,7 @@
             background-color: var(--card-bg);
             border: 1px solid #405b77;
             color: white;
-            padding: 8px 10px;
+            padding: 10px;
             border-radius: 8px;
             font-size: 0.9rem;
             outline: none;
@@ -545,7 +574,7 @@
             background-color: var(--accent-gold);
             color: var(--bg-color);
             border: none;
-            padding: 8px;
+            padding: 10px;
             border-radius: 8px;
             cursor: pointer;
             font-weight: 600;
@@ -559,10 +588,10 @@
         }
 
         #map {
-            height: 180px;
+            height: 200px;
             width: 100%;
             border-radius: 8px;
-            z-index: 1; /* Keep map below modals */
+            z-index: 1; 
             border: 1px solid #405b77;
         }
 
@@ -578,7 +607,6 @@
             flex-direction: column;
             gap: 10px;
             margin-bottom: 15px;
-            flex-shrink: 0;
         }
 
         .date-picker-container {
@@ -648,8 +676,7 @@
             color: var(--accent-gold);
             font-size: 1.1rem;
             margin-top: 10px;
-            margin-bottom: 10px;
-            flex-shrink: 0;
+            margin-bottom: 20px;
         }
 
         .btn-print:hover {
@@ -668,7 +695,94 @@
             pointer-events: none;
         }
 
-        /* --- Modal / Popup Styles --- */
+        /* --- Right Column (Tables for Desktop) --- */
+        .right-column {
+            display: none; /* Hidden on mobile by default */
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .desktop-table-container {
+            background-color: var(--card-bg);
+            border: 1px solid rgba(232, 200, 138, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            max-height: 500px;
+        }
+
+        .desktop-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 10px;
+        }
+
+        .desktop-table-header h3 {
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+        }
+
+        /* --- Tables (Shared) --- */
+        .table-scroll-area {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: right;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th {
+            color: var(--accent-gold);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            background-color: var(--card-bg);
+            border-bottom: 2px solid rgba(232, 200, 138, 0.3);
+            font-size: 0.9rem;
+            z-index: 2;
+        }
+
+        td {
+            color: #d1d8e0;
+            vertical-align: middle;
+        }
+
+        .td-name {
+            font-weight: 600;
+            color: white;
+            font-size: 1rem;
+            min-width: 70px;
+        }
+
+        .td-time {
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .current-row {
+            background-color: rgba(232, 200, 138, 0.15);
+            border-right: 3px solid var(--accent-gold);
+        }
+
+        .current-row td {
+            color: var(--accent-gold);
+        }
+
+        /* --- Modals (For Mobile) --- */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -767,53 +881,88 @@
             overflow-y: auto;
         }
 
-        /* Table Styles */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-            text-align: right;
+        /* --- MEDIA QUERIES FOR LARGE SCREENS (Tablets/Desktops) --- */
+        @media (min-width: 900px) {
+            /* Split layout into two columns */
+            .content-wrapper {
+                flex-direction: row;
+                align-items: flex-start;
+                justify-content: space-between;
+                padding: 30px;
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+
+            .left-column {
+                width: 45%;
+                max-width: 500px;
+            }
+
+            .right-column {
+                display: flex; /* Show tables on desktop */
+                width: 50%;
+                max-width: 600px;
+                flex-direction: row; /* Side by side tables */
+                gap: 20px;
+            }
+
+            .desktop-table-container {
+                flex: 1; /* Each table takes equal space */
+            }
+
+            /* Change alignment for Clock/Date on Desktop */
+            .clock-section {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+
+            .desktop-clock-layout {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .local-time-label {
+                text-align: center;
+                font-size: 1rem;
+                margin-bottom: 15px;
+            }
+
+            .desktop-date-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                width: 100%;
+            }
+
+            .local-time {
+                order: 1; /* Time on Left */
+                font-size: 3rem;
+            }
+
+            .local-date {
+                order: 2; /* Date on Right */
+                font-size: 1.2rem;
+            }
+
+            /* Adjust moon cards for better spacing */
+            .moon-cards-container {
+                gap: 20px;
+            }
+
+            .moon-card::after {
+                content: "دو بار کلک کریں"; /* Change text for desktop */
+            }
         }
 
-        th, td {
-            padding: 10px 8px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-        }
-
-        th {
-            color: var(--accent-gold);
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            background-color: var(--card-bg);
-            border-bottom: 2px solid rgba(232, 200, 138, 0.3);
-            font-size: 0.9rem;
-        }
-
-        td {
-            color: #d1d8e0;
-            vertical-align: middle;
-        }
-
-        .td-name {
-            font-weight: 600;
-            color: white;
-            font-size: 1rem;
-            min-width: 70px;
-        }
-
-        .td-time {
-            font-size: 0.8rem;
-            line-height: 1.5;
-        }
-
-        .current-row {
-            background-color: rgba(232, 200, 138, 0.15);
-            border-right: 3px solid var(--accent-gold);
-        }
-
-        .current-row td {
-            color: var(--accent-gold);
+        /* Hide the double tap hint on desktop where tables are visible */
+        @media (min-width: 900px) {
+            .moon-card::after {
+                display: none; 
+            }
+            .modal-overlay {
+                /* Modals aren't needed on desktop unless specific actions, but we keep them for print fallback */
+            }
         }
 
         /* --- Print Specific Styles --- */
@@ -862,6 +1011,11 @@
                 page-break-inside: avoid;
                 height: auto !important;
                 overflow: visible !important;
+            }
+            
+            /* Hide right column in print main if we only want the main card */
+            body.print-main .right-column {
+                display: none !important;
             }
 
             body.print-main .modal-overlay, 
@@ -976,7 +1130,7 @@
     <!-- Splash Screen -->
     <div id="splash-screen">
         <div class="splash-icon">☪</div>
-        <div class="splash-title">اسلامی روزانہ گھڑی</div>
+        <div class="splash-title">اسلامی تاریخ</div>
         <div class="splash-subtitle">لوڈ ہو رہا ہے...</div>
     </div>
 
@@ -999,177 +1153,236 @@
             <div class="header">
                 <div class="header-right">
                     <button class="back-btn" onclick="goBackToMenu()">→</button>
-                    <h1>اسلامی روزانہ گھڑی</h1>
+                    <h1>اسلامی تاریخ</h1>
                 </div>
                 <div class="moon-icon">☪</div>
             </div>
 
-            <!-- Local Time -->
-            <div class="local-time-label">آپ کا مقامی وقت</div>
-            <div class="local-time" id="local-time">00:00:00 AM</div>
-            <div class="local-date" id="local-date">لوڈ ہو رہا ہے...</div>
-
-            <div class="divider"></div>
-
-            <!-- Hijri Date -->
-            <div class="hijri-section">
-                <div class="hijri-day-large" id="hijri-day">--</div>
-                <div class="hijri-month-arabic" id="hijri-month">--</div>
-                <div class="hijri-year" id="hijri-year">---- ھ</div>
-                <div class="hijri-label">ہجری کیلنڈر</div>
+            <!-- Main Content Wrapper (Responsive) -->
+            <div class="content-wrapper">
                 
-                <!-- Manual Adjusters (Only shown on Today view) -->
-                <div class="manual-date-controls" id="manual-controls">
-                    <button class="btn-adjust" id="btn-m1" onclick="changeDayOffset(-1)">-1 دن</button>
-                    <button class="btn-adjust active" id="btn-0" onclick="changeDayOffset(0)">0 (آج)</button>
-                    <button class="btn-adjust" id="btn-p1" onclick="changeDayOffset(1)">+1 دن</button>
-                </div>
-            </div>
+                <!-- LEFT COLUMN (Main Info) -->
+                <div class="left-column">
+                    <!-- Clock & Date Section -->
+                    <div class="clock-section">
+                        <div class="local-time-label" style="text-align: center; font-size: 1rem; color: var(--text-main); margin-bottom: 10px; font-weight: 600;">آج کی تاریخ</div>
+                        <div class="desktop-clock-layout">
+                            <div class="desktop-date-row">
+                                <div class="local-time" id="local-time">00:00:00 AM</div>
+                                <div class="local-date" id="local-date">لوڈ ہو رہا ہے...</div>
+                            </div>
+                        </div>
+                    </div>
 
-            <div class="divider"></div>
+                    <div class="divider" style="display: none;"></div> <!-- Hidden divider used for mobile spacing -->
 
-            <!-- Sun Times -->
-            <div class="sun-grid">
-                <div class="sun-card">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 18a5 5 0 0 0-10 0"></path>
-                        <line x1="12" y1="2" x2="12" y2="9"></line>
-                        <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
-                        <line x1="1" y1="18" x2="3" y2="18"></line>
-                        <line x1="21" y1="18" x2="23" y2="18"></line>
-                        <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
-                        <line x1="23" y1="22" x2="1" y2="22"></line>
-                        <polyline points="8 6 12 2 16 6"></polyline>
-                    </svg>
-                    <div class="sun-label">طلوعِ آفتاب</div>
-                    <div class="sun-time" id="sunrise-time">--:--<span>AM</span></div>
-                </div>
+                    <!-- Hijri Date -->
+                    <div class="hijri-section">
+                        <div class="hijri-day-large" id="hijri-day">--</div>
+                        <div class="hijri-month-arabic" id="hijri-month">--</div>
+                        <div class="hijri-year" id="hijri-year">---- ھ</div>
+                        <div class="hijri-label">ہجری کیلنڈر</div>
+                        
+                        <!-- Manual Adjusters -->
+                        <div class="manual-date-controls" id="manual-controls">
+                            <button class="btn-adjust" id="btn-m1" onclick="changeDayOffset(-1)">-1 دن</button>
+                            <button class="btn-adjust active" id="btn-0" onclick="changeDayOffset(0)">0 (آج)</button>
+                            <button class="btn-adjust" id="btn-p1" onclick="changeDayOffset(1)">+1 دن</button>
+                        </div>
+                    </div>
 
-                <div class="sun-card">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 18a5 5 0 0 0-10 0"></path>
-                        <line x1="12" y1="9" x2="12" y2="2"></line>
-                        <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
-                        <line x1="1" y1="18" x2="3" y2="18"></line>
-                        <line x1="21" y1="18" x2="23" y2="18"></line>
-                        <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
-                        <line x1="23" y1="22" x2="1" y2="22"></line>
-                        <polyline points="16 6 12 10 8 6"></polyline>
-                    </svg>
-                    <div class="sun-label">غروبِ آفتاب</div>
-                    <div class="sun-time" id="sunset-time">--:--<span>PM</span></div>
-                </div>
-            </div>
+                    <div class="divider"></div>
 
-            <!-- Moon Cards Container -->
-            <div class="moon-cards-container">
-                <!-- Manzil Card -->
-                <div class="moon-card" id="manzil-card">
-                    <div class="card-header">
-                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    <!-- Sun Times -->
+                    <div class="sun-grid">
+                        <div class="sun-card">
+                            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 18a5 5 0 0 0-10 0"></path>
+                                <line x1="12" y1="2" x2="12" y2="9"></line>
+                                <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                                <line x1="1" y1="18" x2="3" y2="18"></line>
+                                <line x1="21" y1="18" x2="23" y2="18"></line>
+                                <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                                <line x1="23" y1="22" x2="1" y2="22"></line>
+                                <polyline points="8 6 12 2 16 6"></polyline>
+                            </svg>
+                            <div class="sun-label">طلوعِ آفتاب</div>
+                            <div class="sun-time" id="sunrise-time">--:--<span>AM</span></div>
+                        </div>
+
+                        <div class="sun-card">
+                            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 18a5 5 0 0 0-10 0"></path>
+                                <line x1="12" y1="9" x2="12" y2="2"></line>
+                                <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line>
+                                <line x1="1" y1="18" x2="3" y2="18"></line>
+                                <line x1="21" y1="18" x2="23" y2="18"></line>
+                                <line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line>
+                                <line x1="23" y1="22" x2="1" y2="22"></line>
+                                <polyline points="16 6 12 10 8 6"></polyline>
+                            </svg>
+                            <div class="sun-label">غروبِ آفتاب</div>
+                            <div class="sun-time" id="sunset-time">--:--<span>PM</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Moon Cards Container -->
+                    <div class="moon-cards-container">
+                        <!-- Manzil Card -->
+                        <div class="moon-card" id="manzil-card">
+                            <div class="card-header">
+                                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                                </svg>
+                                <span class="card-title">منزلِ قمر</span>
+                            </div>
+                            <div class="card-value-large" id="manzil-name">--</div>
+                            <div class="card-sub-date" id="manzil-solar-date">-- تاریخ</div>
+                            <div class="card-timing">
+                                <div>
+                                    <span>شروع</span>
+                                    <span id="manzil-start">--:--</span>
+                                </div>
+                                <div>
+                                    <span>اختتام</span>
+                                    <span id="manzil-end">--:--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Zodiac Card -->
+                        <div class="moon-card" id="zodiac-card">
+                            <div class="card-header">
+                                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                                </svg>
+                                <span class="card-title">برجِ قمر</span>
+                            </div>
+                            <div class="card-value-large" id="zodiac-name">--</div>
+                            <div class="card-sub-date" id="zodiac-solar-date">-- تاریخ</div>
+                            <div class="card-timing">
+                                <div>
+                                    <span>شروع</span>
+                                    <span id="zodiac-start">--:--</span>
+                                </div>
+                                <div>
+                                    <span>اختتام</span>
+                                    <span id="zodiac-end">--:--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Section -->
+                    <div class="location-section">
+                        <div class="location-hint">مقام تبدیل کرنے کے لیے ٹیپ کریں</div>
+                        <div class="location-text" onclick="toggleLocationPanel()">
+                            <span class="location-icon">📍</span>
+                            <span id="location-text">موجودہ جی پی ایس مقام</span>
+                        </div>
+                        <div class="status-badge" id="status-badge">ڈیٹا اپ ڈیٹ ہو گیا</div>
+                    </div>
+
+                    <!-- Manual Location Panel -->
+                    <div id="manual-location-panel">
+                        <div class="input-group">
+                            <div class="input-wrapper">
+                                <label>عرض بلد (Latitude)</label>
+                                <input type="number" id="input-lat" step="0.0001" placeholder="24.8607">
+                            </div>
+                            <div class="input-wrapper">
+                                <label>طول بلد (Longitude)</label>
+                                <input type="number" id="input-lon" step="0.0001" placeholder="67.0011">
+                            </div>
+                        </div>
+                        <button class="btn-apply-location" onclick="applyManualLocation()">لاگو کریں</button>
+                        <div class="map-hint">یا نقشے پر پن کو گھسیٹ کر مقام منتخب کریں</div>
+                        <div id="map"></div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="controls">
+                        <div class="date-picker-container" id="date-picker-container">
+                            <label for="date-selector">تاریخ منتخب کریں:</label>
+                            <input type="date" id="date-selector" class="date-input">
+                        </div>
+                        <button class="btn btn-refresh" onclick="refreshData()">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                            </svg>
+                            ریفریش کریں
+                        </button>
+                    </div>
+
+                    <!-- Main PDF Print Button -->
+                    <button class="btn btn-print" onclick="printMainLayout()">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
                         </svg>
-                        <span class="card-title">منزلِ قمر</span>
-                    </div>
-                    <div class="card-value-large" id="manzil-name">--</div>
-                    <div class="card-sub-date" id="manzil-solar-date">-- تاریخ</div>
-                    <div class="card-timing">
-                        <div>
-                            <span>شروع</span>
-                            <span id="manzil-start">--:--</span>
-                        </div>
-                        <div>
-                            <span>اختتام</span>
-                            <span id="manzil-end">--:--</span>
-                        </div>
-                    </div>
-                </div>
+                        پی ڈی ایف محفوظ کریں
+                    </button>
+                </div> <!-- End Left Column -->
 
-                <!-- Zodiac Card -->
-                <div class="moon-card" id="zodiac-card">
-                    <div class="card-header">
-                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                        </svg>
-                        <span class="card-title">برجِ قمر</span>
-                    </div>
-                    <div class="card-value-large" id="zodiac-name">--</div>
-                    <div class="card-sub-date" id="zodiac-solar-date">-- تاریخ</div>
-                    <div class="card-timing">
-                        <div>
-                            <span>شروع</span>
-                            <span id="zodiac-start">--:--</span>
+                <!-- RIGHT COLUMN (Desktop Tables) -->
+                <div class="right-column">
+                    <!-- Manzil Table Desktop -->
+                    <div class="desktop-table-container">
+                        <div class="desktop-table-header">
+                            <h3>منازلِ قمر (28 منازل)</h3>
+                            <button class="btn-table-print" onclick="setActiveTable('manzil'); printTableOnly();" title="Print Table">
+                                <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                            </button>
                         </div>
-                        <div>
-                            <span>اختتام</span>
-                            <span id="zodiac-end">--:--</span>
+                        <div class="table-scroll-area">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>منزل</th>
+                                        <th>شروع وقت</th>
+                                        <th>اختتام وقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="desktop-manzil-table-body"></tbody>
+                            </table>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Location Section -->
-            <div class="location-section">
-                <div class="location-hint">مقام تبدیل کرنے کے لیے ٹیپ کریں</div>
-                <div class="location-text" onclick="toggleLocationPanel()">
-                    <span class="location-icon">📍</span>
-                    <span id="location-text">موجودہ جی پی ایس مقام</span>
-                </div>
-                <div class="status-badge" id="status-badge">ڈیٹا اپ ڈیٹ ہو گیا</div>
-            </div>
-
-            <!-- Manual Location Panel (Hidden by default) -->
-            <div id="manual-location-panel">
-                <div class="input-group">
-                    <div class="input-wrapper">
-                        <label>عرض بلد (Latitude)</label>
-                        <input type="number" id="input-lat" step="0.0001" placeholder="24.8607">
+                    <!-- Zodiac Table Desktop -->
+                    <div class="desktop-table-container">
+                        <div class="desktop-table-header">
+                            <h3>بروجِ فلکی (12 برج)</h3>
+                            <button class="btn-table-print" onclick="setActiveTable('zodiac'); printTableOnly();" title="Print Table">
+                                <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                            </button>
+                        </div>
+                        <div class="table-scroll-area">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>برج</th>
+                                        <th>شروع وقت</th>
+                                        <th>اختتام وقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="desktop-zodiac-table-body"></tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="input-wrapper">
-                        <label>طول بلد (Longitude)</label>
-                        <input type="number" id="input-lon" step="0.0001" placeholder="67.0011">
-                    </div>
-                </div>
-                <button class="btn-apply-location" onclick="applyManualLocation()">لاگو کریں</button>
-                <div class="map-hint">یا نقشے پر پن کو گھسیٹ کر مقام منتخب کریں</div>
-                <div id="map"></div>
-            </div>
+                </div> <!-- End Right Column -->
 
-            <!-- Controls -->
-            <div class="controls">
-                <div class="date-picker-container" id="date-picker-container">
-                    <label for="date-selector">تاریخ منتخب کریں:</label>
-                    <input type="date" id="date-selector" class="date-input">
-                </div>
-                <button class="btn btn-refresh" onclick="refreshData()">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
-                    </svg>
-                    ریفریش کریں
-                </button>
-            </div>
-
-            <!-- Main PDF Print Button -->
-            <button class="btn btn-print" onclick="printMainLayout()">
-                <svg viewBox="0 0 24 24">
-                    <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-                </svg>
-                پی ڈی ایف محفوظ کریں
-            </button>
+            </div> <!-- End Content Wrapper -->
         </div>
     </div>
 
-    <!-- Modals & Tables -->
+    <!-- Modals for Mobile Tables -->
     <div class="modal-overlay" id="manzil-modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h2>منازلِ قمر (28 منازل)</h2>
                 <div class="modal-header-actions">
-                    <button class="btn-table-print" onclick="printTableOnly()">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-                        </svg>
+                    <button class="btn-table-print" onclick="setActiveTable('manzil'); printTableOnly();">
+                        <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
                         پی ڈی ایف
                     </button>
                     <button class="close-btn" onclick="closeModal()">✕</button>
@@ -1184,7 +1397,7 @@
                             <th>اختتام وقت</th>
                         </tr>
                     </thead>
-                    <tbody id="manzil-table-body"></tbody>
+                    <tbody id="mobile-manzil-table-body"></tbody>
                 </table>
             </div>
         </div>
@@ -1195,10 +1408,8 @@
             <div class="modal-header">
                 <h2>بروجِ فلکی (12 برج)</h2>
                 <div class="modal-header-actions">
-                    <button class="btn-table-print" onclick="printTableOnly()">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-                        </svg>
+                    <button class="btn-table-print" onclick="setActiveTable('zodiac'); printTableOnly();">
+                        <svg viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
                         پی ڈی ایف
                     </button>
                     <button class="close-btn" onclick="closeModal()">✕</button>
@@ -1213,7 +1424,7 @@
                             <th>اختتام وقت</th>
                         </tr>
                     </thead>
-                    <tbody id="zodiac-table-body"></tbody>
+                    <tbody id="mobile-zodiac-table-body"></tbody>
                 </table>
             </div>
         </div>
@@ -1283,8 +1494,14 @@
         
         const manzilModal = document.getElementById('manzil-modal');
         const zodiacModal = document.getElementById('zodiac-modal');
-        const manzilTableBody = document.getElementById('manzil-table-body');
-        const zodiacTableBody = document.getElementById('zodiac-table-body');
+        
+        // Mobile Tables
+        const mobileManzilTableBody = document.getElementById('mobile-manzil-table-body');
+        const mobileZodiacTableBody = document.getElementById('mobile-zodiac-table-body');
+        
+        // Desktop Tables
+        const desktopManzilTableBody = document.getElementById('desktop-manzil-table-body');
+        const desktopZodiacTableBody = document.getElementById('desktop-zodiac-table-body');
         
         const locationTextEl = document.getElementById('location-text');
         const locationPanel = document.getElementById('manual-location-panel');
@@ -1344,7 +1561,6 @@
                 inputLat.value = lat ? lat.toFixed(4) : '';
                 inputLon.value = lon ? lon.toFixed(4) : '';
                 
-                // Initialize map if not already done
                 setTimeout(() => {
                     if (!mapInstance) {
                         mapInstance = L.map('map').setView([lat || 24.8607, lon || 67.0011], 10);
@@ -1360,10 +1576,9 @@
                             const position = mapMarker.getLatLng();
                             inputLat.value = position.lat.toFixed(4);
                             inputLon.value = position.lng.toFixed(4);
-                            applyManualLocation(true); // Auto-apply on drag
+                            applyManualLocation(true); 
                         });
                         
-                        // Click on map to move marker
                         mapInstance.on('click', function(e) {
                             mapMarker.setLatLng(e.latlng);
                             inputLat.value = e.latlng.lat.toFixed(4);
@@ -1371,7 +1586,6 @@
                             applyManualLocation(true);
                         });
                     } else {
-                        // Fix map rendering issue when toggling
                         mapInstance.invalidateSize();
                         if (lat && lon) {
                             mapInstance.setView([lat, lon], 10);
@@ -1396,24 +1610,19 @@
             lat = newLat;
             lon = newLon;
             
-            // Save to storage
             storage.save('savedLat', lat);
             storage.save('savedLon', lon);
             
-            // Update map if not auto
             if (!isAuto && mapInstance && mapMarker) {
                 mapInstance.setView([lat, lon], 10);
                 mapMarker.setLatLng([lat, lon]);
             }
 
-            // Try to get location name (Reverse Geocoding)
             await reverseGeocode(lat, lon);
-            
-            // Fetch new times with new location
             fetchIslamicData();
             
             if (!isAuto) {
-                toggleLocationPanel(); // Hide panel after applying
+                toggleLocationPanel(); 
                 statusBadge.style.opacity = '1';
                 statusBadge.textContent = "مقام اپ ڈیٹ ہو گیا";
                 setTimeout(() => { 
@@ -1565,78 +1774,61 @@
         }
 
         // --- Table Generation ---
-        function generateManzilTable() {
-            manzilTableBody.innerHTML = '';
+        function populateTable(tableBody, type) {
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+            
             let baseDate = new Date();
             if (currentViewMode === 'desired' && dateSelector.value) {
                 const [y, m, d] = dateSelector.value.split('-');
                 baseDate = new Date(y, m - 1, d);
                 baseDate.setHours(12, 0, 0); 
             }
-            
-            const manzilSize = 360 / 28;
-            const lon = getMoonEclipticLongitude(baseDate);
-            const currentIndex = Math.floor(lon / manzilSize) % 28;
-            
-            let currentStart = findLongitudeCrossing(currentIndex * manzilSize, baseDate, -2.5, 0) || baseDate;
 
-            for (let i = 0; i < 28; i++) {
-                const mIndex = (currentIndex + i) % 28;
-                let startTime = (i === 0) ? currentStart : findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, 0, 2.5);
-                if (!startTime && i !== 0) startTime = findLongitudeCrossing((mIndex * manzilSize) % 360, currentStart, -1, 2.5);
+            const isManzil = type === 'manzil';
+            const size = isManzil ? (360 / 28) : 30;
+            const names = isManzil ? manazilNames : zodiacNames;
+            const count = isManzil ? 28 : 12;
+            const maxDays = isManzil ? 2.5 : 3;
+            
+            const lon = getMoonEclipticLongitude(baseDate);
+            const currentIndex = Math.floor(lon / size) % count;
+            
+            let currentStart = findLongitudeCrossing(currentIndex * size, baseDate, -maxDays, 0) || baseDate;
+
+            for (let i = 0; i < count; i++) {
+                const index = (currentIndex + i) % count;
+                let startTime = (i === 0) ? currentStart : findLongitudeCrossing((index * size) % 360, currentStart, 0, maxDays);
+                if (!startTime && i !== 0) startTime = findLongitudeCrossing((index * size) % 360, currentStart, -1, maxDays);
                 
-                let endTime = startTime ? findLongitudeCrossing(((mIndex + 1) * manzilSize) % 360, startTime, 0, 2.5) : null;
+                let endTime = startTime ? findLongitudeCrossing(((index + 1) * size) % 360, startTime, 0, maxDays) : null;
 
                 const tr = document.createElement('tr');
-                if (mIndex === currentIndex && i === 0) tr.classList.add('current-row');
+                if (index === currentIndex && i === 0) tr.classList.add('current-row');
                 
                 tr.innerHTML = `
-                    <td class="td-name">${manazilNames[mIndex]}</td>
+                    <td class="td-name">${names[index]}</td>
                     <td class="td-time">${startTime ? formatDateTime(startTime) : "نامعلوم"}</td>
                     <td class="td-time">${endTime ? formatDateTime(endTime) : "نامعلوم"}</td>
                 `;
-                manzilTableBody.appendChild(tr);
+                tableBody.appendChild(tr);
 
                 if (endTime) currentStart = endTime;
                 else if (startTime) currentStart = new Date(startTime.getTime() + 86400000); 
             }
         }
 
-        function generateZodiacTable() {
-            zodiacTableBody.innerHTML = '';
-            let baseDate = new Date();
-            if (currentViewMode === 'desired' && dateSelector.value) {
-                const [y, m, d] = dateSelector.value.split('-');
-                baseDate = new Date(y, m - 1, d);
-                baseDate.setHours(12, 0, 0);
-            }
+        function generateTables() {
+            // Mobile Tables
+            populateTable(mobileManzilTableBody, 'manzil');
+            populateTable(mobileZodiacTableBody, 'zodiac');
+            // Desktop Tables
+            populateTable(desktopManzilTableBody, 'manzil');
+            populateTable(desktopZodiacTableBody, 'zodiac');
+        }
 
-            const zodiacSize = 30; 
-            const lon = getMoonEclipticLongitude(baseDate);
-            const currentIndex = Math.floor(lon / zodiacSize) % 12;
-            
-            let currentStart = findLongitudeCrossing(currentIndex * zodiacSize, baseDate, -3, 0) || baseDate;
-
-            for (let i = 0; i < 12; i++) {
-                const zIndex = (currentIndex + i) % 12;
-                let startTime = (i === 0) ? currentStart : findLongitudeCrossing((zIndex * zodiacSize) % 360, currentStart, 0, 3);
-                if (!startTime && i !== 0) startTime = findLongitudeCrossing((zIndex * zodiacSize) % 360, currentStart, -1, 3);
-                
-                let endTime = startTime ? findLongitudeCrossing(((zIndex + 1) * zodiacSize) % 360, startTime, 0, 3) : null;
-
-                const tr = document.createElement('tr');
-                if (zIndex === currentIndex && i === 0) tr.classList.add('current-row');
-                
-                tr.innerHTML = `
-                    <td class="td-name">${zodiacNames[zIndex]}</td>
-                    <td class="td-time">${startTime ? formatDateTime(startTime) : "نامعلوم"}</td>
-                    <td class="td-time">${endTime ? formatDateTime(endTime) : "نامعلوم"}</td>
-                `;
-                zodiacTableBody.appendChild(tr);
-
-                if (endTime) currentStart = endTime;
-                else if (startTime) currentStart = new Date(startTime.getTime() + 86400000); 
-            }
+        function setActiveTable(type) {
+            activeTableType = type;
         }
 
         // --- Utility Functions ---
@@ -1680,6 +1872,7 @@
 
             if (seconds === 0 && currentViewMode === 'today') {
                 calculateMoonPositions();
+                generateTables();
             }
 
             if (currentViewMode === 'today' && currentSunsetTime && dateSelector.value === getLocalDateString(now) && !hasAdvancedToday) {
@@ -1756,6 +1949,7 @@
                     currentSunsetTime = timings.Sunset;
                     
                     calculateMoonPositions();
+                    generateTables();
 
                     statusBadge.style.opacity = '1';
                     setTimeout(() => { statusBadge.style.opacity = '0'; }, 2000);
@@ -1776,7 +1970,6 @@
                 lon = savedLon;
                 document.getElementById('location-text').textContent = "محفوظ مقام";
                 fetchIslamicData();
-                // Optional: Reverse geocode saved location on load
                 reverseGeocode(lat, lon);
             } else if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
@@ -1796,7 +1989,8 @@
                         lat = 21.4225; lon = 39.8262; 
                         fetchIslamicData();
                         reverseGeocode(lat, lon);
-                    }
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
                 );
             } else {
                 lat = 21.4225; lon = 39.8262;
@@ -1810,14 +2004,14 @@
             getLocation();
         }
 
-        // --- Modal Logic ---
+        // --- Modal Logic (Mobile) ---
         function openModal(type) {
             activeTableType = type;
             if (type === 'manzil') {
-                generateManzilTable();
+                generateTables(); // Ensure tables are up to date
                 manzilModal.classList.add('active');
             } else if (type === 'zodiac') {
-                generateZodiacTable();
+                generateTables();
                 zodiacModal.classList.add('active');
             }
         }
@@ -1837,6 +2031,9 @@
         let lastTap = 0;
         function handleDoubleTap(type) {
             return function(e) {
+                // Only trigger on mobile (where desktop tables are hidden)
+                if (window.innerWidth > 900) return; 
+
                 const currentTime = new Date().getTime();
                 const tapLength = currentTime - lastTap;
                 if (tapLength < 300 && tapLength > 0) {
@@ -1848,22 +2045,32 @@
         }
 
         manzilCard.addEventListener('touchend', handleDoubleTap('manzil'));
-        manzilCard.addEventListener('dblclick', (e) => { e.preventDefault(); openModal('manzil'); });
+        manzilCard.addEventListener('dblclick', (e) => { 
+            if(window.innerWidth <= 900) { e.preventDefault(); openModal('manzil'); }
+        });
 
         zodiacCard.addEventListener('touchend', handleDoubleTap('zodiac'));
-        zodiacCard.addEventListener('dblclick', (e) => { e.preventDefault(); openModal('zodiac'); });
+        zodiacCard.addEventListener('dblclick', (e) => { 
+            if(window.innerWidth <= 900) { e.preventDefault(); openModal('zodiac'); }
+        });
 
         // --- Print Functions ---
         function printMainLayout() {
+            if (window.AndroidPrint) {
+                window.AndroidPrint(); // Hook for MIT App Inventor WebViewer
+                return;
+            }
             document.body.classList.add('print-main');
             window.print();
             setTimeout(() => { document.body.classList.remove('print-main'); }, 1000);
         }
 
         function printTableOnly() {
-            if (activeTableType === 'manzil' && manzilTableBody.innerHTML === '') generateManzilTable();
-            if (activeTableType === 'zodiac' && zodiacTableBody.innerHTML === '') generateZodiacTable();
-            
+            if (window.AndroidPrint) {
+                window.AndroidPrint(); // Hook for MIT App Inventor WebViewer
+                return;
+            }
+            generateTables(); // Ensure tables are populated
             document.body.classList.add('print-table');
             window.print();
             setTimeout(() => { document.body.classList.remove('print-table'); }, 1000);

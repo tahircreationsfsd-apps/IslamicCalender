@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>اسلامی تاریخ</title>
-    
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>اسلامی تاریخ </title>
     <!-- Google Fonts: Noto Nastaliq Urdu & Amiri & Reem Kufi for calligraphy -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -656,7 +656,7 @@
         }
 
         .moon-card::after {
-            content: "";
+            content: "تفصیل کے لیے دو بار ٹیپ کریں";
             position: absolute;
             bottom: -18px;
             left: 50%;
@@ -1497,7 +1497,9 @@
 
     <!-- Splash Screen -->
     <div id="splash-screen">
-        <div class="splash-icon">☪</div>
+        <div class="splash-icon">
+    <img src="https://raw.githubusercontent.com/tahircreationsfsd-apps/IslamicCalender/main/logo.jpg" alt="Logo" style="width:110px; height:110px; object-fit:contain; border-radius:18px;">
+</div>
         <div class="splash-title">اسلامی تاریخ</div>
         <div class="splash-subtitle">لوڈ ہو رہا ہے...</div>
     </div>
@@ -1529,7 +1531,9 @@
                         <div class="header-clock-date" id="header-clock-date">لوڈ ہو رہا ہے...</div>
                     </div>
                     <button class="gear-btn" onclick="openSettingsModal()" title="ترتیبات">⚙</button>
-                    <div class="moon-icon">☪</div>
+                    <div class="moon-icon" style="display:flex; align-items:center;">
+    <img src="https://raw.githubusercontent.com/tahircreationsfsd-apps/IslamicCalender/main/logo.jpg" alt="Logo" style="width:34px; height:34px; object-fit:contain; border-radius:8px;">
+</div>
                 </div>
             </div>
 
@@ -2656,8 +2660,23 @@
             const startDegree = currentShamsiBurjIndex * zodiacSize;
             const endDegree = (currentShamsiBurjIndex + 1) * zodiacSize;
 
-            let startTime = findLongitudeCrossing(startDegree, now, -40, 0, 'sun');
-            let endTime = findLongitudeCrossing(endDegree, now, 0, 40, 'sun');
+            // Sun moves ~1°/day, 30° sign takes ~30 days.
+            // For Aries/Gemini and all signs, search back/forward 60 days to avoid null.
+            let startTime = findSunCrossing(startDegree, now, -60, 0);
+            let endTime = findSunCrossing(endDegree, now, 0, 60);
+
+            // If still null (e.g. wrap-around), use direct table calculation
+            if (!startTime || !endTime) {
+                const sunIngress = getSunIngressDates(now.getFullYear());
+                const startEntry = sunIngress.find(e => e.index === currentShamsiBurjIndex);
+                const endEntry = sunIngress.find(e => e.index === (currentShamsiBurjIndex + 1) % 12);
+                if (startEntry && !startTime) startTime = startEntry.date;
+                if (endEntry && !endTime) endTime = endEntry.date;
+                if (startTime && !endTime) {
+                    // next sign entry within 40 days
+                    endTime = findSunCrossing(endDegree, startTime, 0, 60);
+                }
+            }
 
             shamsBurjThirdEl.textContent = getThirdPortion(now, startTime, endTime);
 
@@ -2749,8 +2768,86 @@
             shamsSaatEndEl.innerHTML = formatDateTime(currentSaat.end);
         }
 
+        // Robust solar crossing finder with normalization and larger window
+        function findSunCrossing(targetLon, currentDate, minDays, maxDays) {
+            // Normalize target into [0,360)
+            let target = ((targetLon % 360) + 360) % 360;
+            const startMs = currentDate.getTime() + (minDays * 86400000);
+            const endMs = currentDate.getTime() + (maxDays * 86400000);
+            const step = 3600000; // 1 hour
+
+            // helper: unwrap difference into (-180,180]
+            const unwrap = (d) => {
+                while (d <= -180) d += 360;
+                while (d > 180) d -= 360;
+                return d;
+            };
+
+            let prevTime = new Date(startMs);
+            let prevLon = getSunEclipticLongitude(prevTime);
+
+            // If range is forward only (0 to 60), handle if target is currently "behind"
+            for (let t = startMs + step; t <= endMs; t += step) {
+                let currTime = new Date(t);
+                let currLon = getSunEclipticLongitude(currTime);
+
+                let diff = unwrap(currLon - prevLon); // should be ~+0.041°/h
+                let targetDiff = unwrap(target - prevLon);
+
+                // Crossing if target is between prevLon and currLon along shortest path
+                if (diff > 0) {
+                    if (targetDiff >= 0 && targetDiff <= diff) {
+                        const ratio = diff === 0 ? 0 : targetDiff / diff;
+                        return new Date(prevTime.getTime() + (t - prevTime.getTime()) * ratio);
+                    }
+                } else if (diff < 0) {
+                    if (targetDiff <= 0 && targetDiff >= diff) {
+                        const ratio = diff === 0 ? 0 : targetDiff / diff;
+                        return new Date(prevTime.getTime() + (t - prevTime.getTime()) * ratio);
+                    }
+                }
+
+                prevTime = currTime;
+                prevLon = currLon;
+            }
+            return null;
+        }
+
+        // Fallback: compute Sun ingress dates for a year using fixed tropical boundaries
+        function getSunIngressDates(year) {
+            // approximate dates of Sun entering each sign
+            const approx = [
+                [2, 20], // Aries ~ Mar 20 (index 0)
+                [3, 19], // Taurus ~ Apr 19
+                [4, 20], // Gemini ~ May 20
+                [5, 20], // Cancer ~ Jun 20
+                [6, 22], // Leo ~ Jul 22
+                [7, 22], // Virgo ~ Aug 22
+                [8, 22], // Libra ~ Sep 22
+                [9, 22], // Scorpio ~ Oct 22
+                [10, 21], // Sagittarius ~ Nov 21
+                [11, 21], // Capricorn ~ Dec 21
+                [0, 19], // Aquarius ~ Jan 19
+                [1, 18]  // Pisces ~ Feb 18
+            ];
+            const list = [];
+            for (let i = 0; i < 12; i++) {
+                const [m, d] = approx[i];
+                // For Aquarius/Pisces use the same year start in Jan/Feb; for others Mar-Dec
+                let y = year;
+                if (i === 10 || i === 11) y = year; // Jan/Feb of same year
+                const dt = new Date(y, m, d, 12, 0, 0);
+                // refine by scanning to actual crossing
+                let refined = findSunCrossing(i * 30, dt, -5, 5);
+                list.push({ index: i, date: refined || dt });
+            }
+            // sort chronologically? not strictly needed; we match by index
+            return list;
+        }
+
         function findLongitudeCrossing(targetLon, currentDate, minDays, maxDays, body = 'moon') {
             const getLon = body === 'moon' ? getMoonEclipticLongitude : getSunEclipticLongitude;
+            let target = ((targetLon % 360) + 360) % 360;
             let startMs = currentDate.getTime() + (minDays * 86400000);
             let endMs = currentDate.getTime() + (maxDays * 86400000);
             let step = 3600000; 
@@ -2766,7 +2863,7 @@
                 if (diff < -180) diff += 360;
                 if (diff > 180) diff -= 360;
 
-                let targetDiff = targetLon - prevLon;
+                let targetDiff = target - prevLon;
                 if (targetDiff < -180) targetDiff += 360;
                 if (targetDiff > 180) targetDiff -= 360;
 
@@ -2834,32 +2931,91 @@
             }
 
             if (type === 'shamsBurj') {
-                // Generate 12 solar zodiac signs for the year
+                // Generate 12 solar zodiac signs for the year.
+                // Robust approach: for each sign i, find entry near approximate date in relevant year,
+                // then refine using findSunCrossing.
                 const names = zodiacNames;
                 const count = 12;
                 const size = 30;
-                // Start from current sign and go around the year
-                const lon = getSunEclipticLongitude(baseDate);
-                const currentIndex = Math.floor(lon / size) % count;
-                
-                // Find start of current sign
-                let startTime = findLongitudeCrossing(currentIndex * size, baseDate, -40, 0, 'sun');
-                if (!startTime) startTime = baseDate;
+                const baseYear = baseDate.getFullYear();
 
-                for (let i = 0; i < count; i++) {
-                    const index = (currentIndex + i) % count;
-                    let nextStart = (i === 0) ? startTime : findLongitudeCrossing((index * size) % 360, startTime, 0, 40, 'sun');
-                    let endTime = nextStart ? findLongitudeCrossing(((index + 1) * size) % 360, nextStart, 0, 40, 'sun') : null;
+                // approximate ingress (month index, day) for each sign, ordered by zodiac index 0..11
+                const approx = [
+                    [2, 20], // 0 Aries
+                    [3, 19], // 1 Taurus
+                    [4, 20], // 2 Gemini
+                    [5, 20], // 3 Cancer
+                    [6, 22], // 4 Leo
+                    [7, 22], // 5 Virgo
+                    [8, 22], // 6 Libra
+                    [9, 22], // 7 Scorpio
+                    [10, 21],// 8 Sagittarius
+                    [11, 21],// 9 Capricorn
+                    [0, 19], // 10 Aquarius (same year Jan)
+                    [1, 18]  // 11 Pisces (same year Feb)
+                ];
 
+                // Build chronological list starting from current sign
+                const lonNow = getSunEclipticLongitude(baseDate);
+                const currentIndex = Math.floor(lonNow / size) % count;
+
+                // Compute entry date for each zodiac sign around baseDate's year
+                const ingressDates = [];
+                for (let i = 0; i < 12; i++) {
+                    const [m, d] = approx[i];
+                    // For Aquarius/Pisces, Jan/Feb of baseYear; for others use baseYear
+                    let y = baseYear;
+                    if (i === 10 || i === 11) {
+                        // Aquarius/Pisces occur at start of year
+                        y = baseYear;
+                    } else {
+                        y = baseYear;
+                    }
+                    let guess = new Date(y, m, d, 12, 0, 0);
+                    // refine with findSunCrossing ±5 days
+                    let refined = findSunCrossing(i * 30, guess, -5, 5);
+                    if (!refined) refined = guess;
+                    ingressDates.push({ index: i, date: refined });
+                }
+
+                // Now emit rows in chronological order starting at current sign
+                // For the current sign, entry is its ingress date; exit is next sign's ingress (wrap year if needed)
+                let currentEntry = ingressDates[currentIndex].date;
+                // Ensure currentEntry <= baseDate if near start
+                if (currentEntry > baseDate) {
+                    // subtract one year for same sign? For Aquarius/Pisces that might be previous year.
+                    currentEntry = new Date(currentEntry.getTime() - 365 * 86400000);
+                    // refine? not necessary for display; but we want correct year. Use refined search backward.
+                    const back = findSunCrossing(currentIndex * 30, new Date(baseDate.getTime() - 30 * 86400000), -10, 10);
+                    if (back) currentEntry = back;
+                }
+
+                for (let k = 0; k < count; k++) {
+                    const idx = (currentIndex + k) % count;
+                    let entry = (k === 0) ? currentEntry : findSunCrossing(idx * 30, prevExit || currentEntry, 0, 60);
+                    if (!entry) {
+                        // fallback: use ingressDates for idx, possibly +1 year if needed
+                        let baseEntry = ingressDates[idx].date;
+                        if (baseEntry <= currentEntry) baseEntry = new Date(baseEntry.getTime() + 365 * 86400000);
+                        entry = baseEntry;
+                    }
+                    let exit = findSunCrossing(((idx + 1) % count) * 30, entry, 0, 60);
+                    if (!exit) {
+                        // fallback using next ingress date
+                        let nextIdx = (idx + 1) % count;
+                        let baseExit = ingressDates[nextIdx].date;
+                        if (baseExit <= entry) baseExit = new Date(baseExit.getTime() + 365 * 86400000);
+                        exit = baseExit;
+                    }
                     const tr = document.createElement('tr');
-                    if (index === currentIndex && i === 0) tr.classList.add('current-row');
+                    if (idx === currentIndex && k === 0) tr.classList.add('current-row');
                     tr.innerHTML = `
-                        <td class="td-name">${names[index]}</td>
-                        <td class="td-time">${nextStart ? formatDateTime(nextStart) : "نامعلوم"}</td>
-                        <td class="td-time">${endTime ? formatDateTime(endTime) : "نامعلوم"}</td>
+                        <td class="td-name">${names[idx]}</td>
+                        <td class="td-time">${formatDateTime(entry)}</td>
+                        <td class="td-time">${formatDateTime(exit)}</td>
                     `;
                     tableBody.appendChild(tr);
-                    if (endTime) startTime = endTime;
+                    prevExit = exit;
                 }
                 return;
             }
